@@ -30,13 +30,13 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
             <stop offset="100%" stopColor={dark ? '#042f2e' : '#2dd4bf'} />
           </linearGradient>
           <linearGradient id="sq-rim" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={dark ? '#5eead4' : '#ffffff'} stopOpacity={dark ? 0.55 : 0.98} />
-            <stop offset="50%" stopColor={dark ? '#14b8a6' : '#99f6e4'} stopOpacity={dark ? 0.45 : 0.75} />
-            <stop offset="100%" stopColor={dark ? '#2dd4bf' : '#ffffff'} stopOpacity={dark ? 0.4 : 0.95} />
+            <stop offset="0%" stopColor={dark ? '#5eead4' : '#ffffff'} stopOpacity={dark ? 0.6 : 0.98} />
+            <stop offset="50%" stopColor={dark ? '#14b8a6' : '#99f6e4'} stopOpacity={dark ? 0.5 : 0.75} />
+            <stop offset="100%" stopColor={dark ? '#2dd4bf' : '#ffffff'} stopOpacity={dark ? 0.45 : 0.95} />
           </linearGradient>
           <linearGradient id="sq-gloss" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity={dark ? 0.22 : 0.85} />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.04" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity={dark ? 0.22 : 0.75} />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
           </linearGradient>
           <linearGradient id="gear3d-face" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" />
@@ -48,12 +48,12 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
             <stop offset="100%" stopColor={dark ? '#021c1b' : '#115e59'} />
           </linearGradient>
         </defs>
-        <rect x="1.5" y="1.5" width="69" height="93" rx="20" fill="url(#sq-rim)" />
-        <rect x="4" y="4" width="64" height="88" rx="18" fill="url(#sq-body)" />
+        <rect x="1.5" y="1.5" width="69" height="93" rx="20" fill="url(#sq-rim)" fillOpacity="0.85" />
+        <rect x="4" y="4" width="64" height="88" rx="18" fill="url(#sq-body)" fillOpacity={dark ? '0.68' : '0.58'} />
         <path
           d="M8 72 C18 85, 54 85, 64 72 C62 84, 54 89, 36 89 C18 89, 10 84, 8 72 Z"
           fill={dark ? '#021c1b' : '#0f766e'}
-          opacity={dark ? 0.45 : 0.08}
+          opacity={dark ? 0.35 : 0.08}
         />
         <path
           d="M11 22 C11 11, 20 7, 36 7 C52 7, 61 11, 61 22 C61 32, 49 36, 36 36 C23 36, 11 32, 11 22 Z"

@@ -53,24 +53,20 @@ export default function NotesList(p: NotesListProps) {
     setSettingsOpen(true);
   }, []);
   const closeSettings = useCallback(() => {
-    if (settingsPushedRef.current) {
-      settingsPushedRef.current = false;
-      setSettingsOpen(false);
-      if (history.state?.modal === 'settings') {
-        history.back();
-      }
-    } else {
-      setSettingsOpen(false);
+    settingsPushedRef.current = false;
+    setSettingsOpen(false);
+    if (history.state?.modal === 'trash') {
+      history.go(-2);
+    } else if (history.state?.modal === 'settings') {
+      history.back();
     }
   }, []);
   useEffect(() => {
     if (!settingsOpen) return;
     const onPop = (e: PopStateEvent) => {
-      if (e.state?.modal === 'trash') return;
-      if (settingsPushedRef.current) {
-        settingsPushedRef.current = false;
-        setSettingsOpen(false);
-      }
+      if (e.state?.modal === 'settings' || e.state?.modal === 'trash') return;
+      settingsPushedRef.current = false;
+      setSettingsOpen(false);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

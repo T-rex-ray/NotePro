@@ -55,11 +55,8 @@ export default function NotesList(p: NotesListProps) {
   const closeSettings = useCallback(() => {
     settingsPushedRef.current = false;
     setSettingsOpen(false);
-    if (history.state?.modal === 'trash') {
-      history.go(-2);
-    } else if (history.state?.modal === 'settings') {
-      history.back();
-    }
+    if (history.state?.modal === 'trash') history.go(-2);
+    else if (history.state?.modal === 'settings') history.back();
   }, []);
   useEffect(() => {
     if (!settingsOpen) return;
@@ -80,10 +77,7 @@ export default function NotesList(p: NotesListProps) {
     setToast(next === 'quick' ? 'Режим: Быстрая панель' : 'Режим: Стандартный');
   };
   const handleMainTouch = (e: React.TouchEvent | React.MouseEvent) => {
-    if (selectedIds.length > 0 && e.target === e.currentTarget) {
-      clearSelection();
-      return;
-    }
+    if (selectedIds.length > 0 && e.target === e.currentTarget) { clearSelection(); return; }
     if (p.startupMode === 'quick' && !barCollapsed) setBarCollapsed(true);
   };
   const handleTab = (tab: BottomTab) => {
@@ -139,11 +133,7 @@ export default function NotesList(p: NotesListProps) {
       setToast(targets.length > 1 ? `В корзину: ${targets.length}` : 'Заметка перемещена в корзину');
       return;
     }
-    if (action === 'color') {
-      setColorEditIds(targets);
-      clearSelection();
-      return;
-    }
+    if (action === 'color') { setColorEditIds(targets); clearSelection(); return; }
     clearSelection();
     setToast('Функция будет добавлена следующим шагом');
   };
@@ -155,7 +145,7 @@ export default function NotesList(p: NotesListProps) {
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-slate-100/80 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <NotesWallpaper />
-      <NotesHeader dark={p.dark} searchOpen={searchOpen} query={query} sortBy={p.sortBy} colorFilter={colorFilter} onToggleTheme={p.onToggleTheme} onOpenSettings={openSettings} onQueryChange={setQuery} onCloseSearch={closeSearch} onOpenSheet={() => setSheetOpen(true)} />
+      <NotesHeader searchOpen={searchOpen} query={query} sortBy={p.sortBy} colorFilter={colorFilter} onOpenSettings={openSettings} onQueryChange={setQuery} onCloseSearch={closeSearch} onOpenSheet={() => setSheetOpen(true)} />
       <main onTouchStartCapture={handleMainTouch} onMouseDownCapture={handleMainTouch} className={`relative z-10 min-h-0 flex-1 overflow-y-auto px-3 pt-1 ${isSelecting ? 'pb-56' : showQuickBar ? 'pb-48' : 'pb-40'}`}>
         {filtered.length === 0 ? (
           <div className="mt-16 flex flex-col items-center text-center text-slate-400 dark:text-slate-500">
@@ -183,7 +173,7 @@ export default function NotesList(p: NotesListProps) {
           <BottomNavBar activeTab={activeTab} isQuick={p.startupMode === 'quick'} onSelectTab={handleTab} onToggleMode={toggleMode} />
         </>
       ))}
-      <NotesModals activeMenuNote={activeMenuNote} selectedCount={selectedIds.length} allSelected={filtered.length > 0 && selectedIds.length >= filtered.length} colorEditActive={colorEditIds.length > 0} currentEditColor={firstColorNote?.color ?? 'default'} sheetOpen={sheetOpen} settingsOpen={settingsOpen} trashedNotes={p.trashedNotes} startupMode={p.startupMode} colorFilter={colorFilter} sortBy={p.sortBy} viewMode={p.viewMode} toast={toast} onCloseMenu={clearSelection} onMenuAction={handleMenuAction} onCloseSheet={() => setSheetOpen(false)} onSelectColorFilter={setColorFilter} onChangeSortBy={p.onChangeSortBy} onChangeViewMode={p.onChangeViewMode} onCloseColorEdit={() => setColorEditIds([])} onApplyNoteColor={(c) => { colorEditIds.forEach((id) => p.onSetNoteColor(id, c)); setColorEditIds([]); setToast('Цвет обновлён'); }} onCloseSettings={closeSettings} onChangeStartupMode={p.onChangeStartupMode} onRestoreNote={p.onRestoreNote} onDeleteForever={p.onDeleteForever} onEmptyTrash={p.onEmptyTrash} />
+      <NotesModals dark={p.dark} activeMenuNote={activeMenuNote} selectedCount={selectedIds.length} allSelected={filtered.length > 0 && selectedIds.length >= filtered.length} colorEditActive={colorEditIds.length > 0} currentEditColor={firstColorNote?.color ?? 'default'} sheetOpen={sheetOpen} settingsOpen={settingsOpen} trashedNotes={p.trashedNotes} startupMode={p.startupMode} colorFilter={colorFilter} sortBy={p.sortBy} viewMode={p.viewMode} toast={toast} onToggleTheme={p.onToggleTheme} onCloseMenu={clearSelection} onMenuAction={handleMenuAction} onCloseSheet={() => setSheetOpen(false)} onSelectColorFilter={setColorFilter} onChangeSortBy={p.onChangeSortBy} onChangeViewMode={p.onChangeViewMode} onCloseColorEdit={() => setColorEditIds([])} onApplyNoteColor={(c) => { colorEditIds.forEach((id) => p.onSetNoteColor(id, c)); setColorEditIds([]); setToast('Цвет обновлён'); }} onCloseSettings={closeSettings} onChangeStartupMode={p.onChangeStartupMode} onRestoreNote={p.onRestoreNote} onDeleteForever={p.onDeleteForever} onEmptyTrash={p.onEmptyTrash} />
     </div>
   );
 }

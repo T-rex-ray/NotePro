@@ -44,7 +44,7 @@ export default function NotesFooter(p: NotesFooterProps) {
         <FileText size={23} strokeWidth={2.1} className="relative z-10" />
       </button>
       <BottomNavBar
-        activeTab={activeTab}
+        activeTab={p.activeTab}
         isQuick={p.isQuick}
         onSelectTab={p.onSelectTab}
         onToggleMode={p.onToggleMode}

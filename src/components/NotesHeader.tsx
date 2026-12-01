@@ -3,6 +3,7 @@ import { ChevronDown, Search, X } from 'lucide-react';
 import { NOTE_COLORS, type NoteColor, type SortBy } from '../lib/notes';
 import Settings3DButton from './Settings3DButton';
 interface NotesHeaderProps {
+  dark: boolean;
   searchOpen: boolean;
   query: string;
   sortBy: SortBy;
@@ -43,7 +44,7 @@ export default function NotesHeader(p: NotesHeaderProps) {
             MyNote<span className="text-teal-600 dark:text-teal-400">Pro</span>
           </h1>
         </div>
-        <Settings3DButton onClick={p.onOpenSettings} />
+        <Settings3DButton dark={p.dark} onClick={p.onOpenSettings} />
         {p.searchOpen && (
           <div className="relative z-10 mt-2">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700/60 dark:text-teal-300/60" />

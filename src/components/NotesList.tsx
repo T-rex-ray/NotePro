@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FileText, Plus } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { NOTE_COLORS, noteTitle, type Note, type NoteColor, type SortBy, type ViewMode } from '../lib/notes';
-import BottomNavBar, { type BottomTab } from './BottomNavBar';
+import { type BottomTab } from './BottomNavBar';
 import NoteCard from './NoteCard';
 import { type ContextAction } from './NoteContextMenu';
+import NotesFooter from './NotesFooter';
 import NotesHeader from './NotesHeader';
 import NotesModals from './NotesModals';
 import NotesWallpaper from './NotesWallpaper';
-import QuickComposeBar from './QuickComposeBar';
 interface NotesListProps {
   notes: Note[];
   trashedNotes: Note[];
@@ -145,35 +145,91 @@ export default function NotesList(p: NotesListProps) {
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-slate-100/80 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <NotesWallpaper />
-      <NotesHeader dark={p.dark} searchOpen={searchOpen} query={query} sortBy={p.sortBy} colorFilter={colorFilter} onOpenSettings={openSettings} onQueryChange={setQuery} onCloseSearch={closeSearch} onOpenSheet={() => setSheetOpen(true)} />
-      <main onTouchStartCapture={handleMainTouch} onMouseDownCapture={handleMainTouch} className={`relative z-10 min-h-0 flex-1 overflow-y-auto px-3 pt-1 ${isSelecting ? 'pb-56' : showQuickBar ? 'pb-48' : 'pb-40'}`}>
+      <NotesHeader
+        dark={p.dark}
+        searchOpen={searchOpen}
+        query={query}
+        sortBy={p.sortBy}
+        colorFilter={colorFilter}
+        onOpenSettings={openSettings}
+        onQueryChange={setQuery}
+        onCloseSearch={closeSearch}
+        onOpenSheet={() => setSheetOpen(true)}
+      />
+      <main
+        onTouchStartCapture={handleMainTouch}
+        onMouseDownCapture={handleMainTouch}
+        className={`relative z-10 min-h-0 flex-1 overflow-y-auto px-3 pt-1 ${
+          isSelecting ? 'pb-56' : showQuickBar ? 'pb-48' : 'pb-40'
+        }`}
+      >
         {filtered.length === 0 ? (
           <div className="mt-16 flex flex-col items-center text-center text-slate-400 dark:text-slate-500">
             <FileText size={48} strokeWidth={1.5} />
-            <p className="mt-4 text-sm">{query || colorFilter !== 'all' ? 'Ничего не найдено' : 'Пока нет заметок.\nНажмите кнопку снизу, чтобы создать.'}</p>
+            <p className="mt-4 text-sm">
+              {query || colorFilter !== 'all' ? 'Ничего не найдено' : 'Пока нет заметок.\nНажмите кнопку снизу, чтобы создать.'}
+            </p>
           </div>
         ) : (
           <ul className={gridClass}>
             {filtered.map((n) => (
               <li key={n.id}>
-                <NoteCard note={n} selected={selectedIds.includes(n.id)} multiSelectMode={isSelecting} viewMode={p.viewMode} onOpen={handleCardPress} onLongPress={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))} />
+                <NoteCard
+                  note={n}
+                  selected={selectedIds.includes(n.id)}
+                  multiSelectMode={isSelecting}
+                  viewMode={p.viewMode}
+                  onOpen={handleCardPress}
+                  onLongPress={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))}
+                />
               </li>
             ))}
           </ul>
         )}
       </main>
-      {!isSelecting && (showQuickBar ? (
-        <QuickComposeBar onTapExpand={p.onCreate} />
-      ) : (
-        <>
-          <button onClick={p.onCreate} aria-label="Новая заметка" className="fixed bottom-24 right-4 z-20 flex h-16 items-center gap-2.5 rounded-full bg-teal-600 px-6 text-white shadow-lg shadow-teal-600/30 transition hover:bg-teal-700 active:scale-95" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
-            <Plus size={25} strokeWidth={2.6} />
-            <FileText size={23} strokeWidth={2.1} />
-          </button>
-          <BottomNavBar activeTab={activeTab} isQuick={p.startupMode === 'quick'} onSelectTab={handleTab} onToggleMode={toggleMode} />
-        </>
-      ))}
-      <NotesModals dark={p.dark} activeMenuNote={activeMenuNote} selectedCount={selectedIds.length} allSelected={filtered.length > 0 && selectedIds.length >= filtered.length} colorEditActive={colorEditIds.length > 0} currentEditColor={firstColorNote?.color ?? 'default'} sheetOpen={sheetOpen} settingsOpen={settingsOpen} trashedNotes={p.trashedNotes} startupMode={p.startupMode} colorFilter={colorFilter} sortBy={p.sortBy} viewMode={p.viewMode} toast={toast} onToggleTheme={p.onToggleTheme} onCloseMenu={clearSelection} onMenuAction={handleMenuAction} onCloseSheet={() => setSheetOpen(false)} onSelectColorFilter={setColorFilter} onChangeSortBy={p.onChangeSortBy} onChangeViewMode={p.onChangeViewMode} onCloseColorEdit={() => setColorEditIds([])} onApplyNoteColor={(c) => { colorEditIds.forEach((id) => p.onSetNoteColor(id, c)); setColorEditIds([]); setToast('Цвет обновлён'); }} onCloseSettings={closeSettings} onChangeStartupMode={p.onChangeStartupMode} onRestoreNote={p.onRestoreNote} onDeleteForever={p.onDeleteForever} onEmptyTrash={p.onEmptyTrash} />
+      <NotesFooter
+        hidden={isSelecting}
+        showQuickBar={showQuickBar}
+        activeTab={activeTab}
+        isQuick={p.startupMode === 'quick'}
+        onCreate={p.onCreate}
+        onSelectTab={handleTab}
+        onToggleMode={toggleMode}
+      />
+      <NotesModals
+        dark={p.dark}
+        activeMenuNote={activeMenuNote}
+        selectedCount={selectedIds.length}
+        allSelected={filtered.length > 0 && selectedIds.length >= filtered.length}
+        colorEditActive={colorEditIds.length > 0}
+        currentEditColor={firstColorNote?.color ?? 'default'}
+        sheetOpen={sheetOpen}
+        settingsOpen={settingsOpen}
+        trashedNotes={p.trashedNotes}
+        startupMode={p.startupMode}
+        colorFilter={colorFilter}
+        sortBy={p.sortBy}
+        viewMode={p.viewMode}
+        toast={toast}
+        onToggleTheme={p.onToggleTheme}
+        onCloseMenu={clearSelection}
+        onMenuAction={handleMenuAction}
+        onCloseSheet={() => setSheetOpen(false)}
+        onSelectColorFilter={setColorFilter}
+        onChangeSortBy={p.onChangeSortBy}
+        onChangeViewMode={p.onChangeViewMode}
+        onCloseColorEdit={() => setColorEditIds([])}
+        onApplyNoteColor={(c) => {
+          colorEditIds.forEach((id) => p.onSetNoteColor(id, c));
+          setColorEditIds([]);
+          setToast('Цвет обновлён');
+        }}
+        onCloseSettings={closeSettings}
+        onChangeStartupMode={p.onChangeStartupMode}
+        onRestoreNote={p.onRestoreNote}
+        onDeleteForever={p.onDeleteForever}
+        onEmptyTrash={p.onEmptyTrash}
+      />
     </div>
   );
 }

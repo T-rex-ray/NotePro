@@ -27,10 +27,10 @@ export default function NotesHeader(p: NotesHeaderProps) {
   return (
     <header className="sticky top-0 z-10 bg-transparent">
       <div
-        className="relative overflow-hidden rounded-b-xl border-b border-teal-200/70 bg-teal-100/85 pl-3.5 pr-12 pb-2.5 shadow-xs backdrop-blur dark:border-teal-800/50 dark:bg-teal-950/85"
+        className="relative overflow-hidden rounded-b-xl border-b border-teal-300/80 bg-teal-200/80 pl-3.5 pr-12 pb-2.5 shadow-xs backdrop-blur dark:border-teal-800/50 dark:bg-teal-950/85"
         style={{ paddingTop: 'max(env(safe-area-inset-top), 0.55rem)' }}
       >
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-teal-800 opacity-[0.14] dark:text-teal-300 dark:opacity-[0.15]" xmlns="http://w3.org">
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full text-teal-900 opacity-[0.14] dark:text-teal-300 dark:opacity-[0.15]" xmlns="http://w3.org">
           <defs>
             <pattern id="header-micro-pattern" width="36" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
               <text x="1" y="7" fill="currentColor" fontSize="5.5" fontWeight="700" fontFamily="'Caveat', cursive" letterSpacing="0.3">MyNotePro</text>
@@ -41,14 +41,14 @@ export default function NotesHeader(p: NotesHeaderProps) {
         </svg>
         <div className="relative z-10 flex items-center">
           <h1 className="select-none text-[28px] leading-none font-bold tracking-wide text-slate-900 dark:text-white" style={{ fontFamily: "'Caveat', cursive" }}>
-            MyNote<span className="text-teal-600 dark:text-teal-400">Pro</span>
+            MyNote<span className="text-teal-700 dark:text-teal-400">Pro</span>
           </h1>
         </div>
         <Settings3DButton dark={p.dark} onClick={p.onOpenSettings} />
         {p.searchOpen && (
           <div className="relative z-10 mt-2">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700/60 dark:text-teal-300/60" />
-            <input ref={inputRef} type="text" value={p.query} onChange={(e) => p.onQueryChange(e.target.value)} placeholder="Поиск заметок…" className="w-full rounded-xl border border-teal-300/70 bg-white/85 py-1.5 pl-10 pr-9 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-teal-500 focus:bg-white dark:border-teal-700/60 dark:bg-slate-900/80 dark:text-white dark:focus:bg-slate-900" />
+            <input ref={inputRef} type="text" value={p.query} onChange={(e) => p.onQueryChange(e.target.value)} placeholder="Поиск заметок…" className="w-full rounded-xl border border-teal-300/70 bg-white/90 py-1.5 pl-10 pr-9 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-teal-500 focus:bg-white dark:border-teal-700/60 dark:bg-slate-900/80 dark:text-white dark:focus:bg-slate-900" />
             <button onClick={p.onCloseSearch} aria-label="Закрыть" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 hover:bg-teal-200/40">
               <X size={16} />
             </button>

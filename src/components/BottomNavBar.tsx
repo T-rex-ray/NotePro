@@ -20,25 +20,8 @@ export default function BottomNavBar({
     >
       <nav
         style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
-        className="relative flex w-full max-w-md items-center justify-around overflow-hidden rounded-2xl border border-teal-300/80 bg-teal-200/80 px-2 py-1.5 shadow-[0_6px_22px_rgba(15,118,110,0.18)] dark:border-teal-800/60 dark:bg-teal-950/85 dark:shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
+        className="flex w-full max-w-md items-center justify-around rounded-2xl border border-white/60 bg-transparent px-2 py-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.1)] dark:border-white/15 dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
       >
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full text-teal-900 opacity-[0.14] dark:text-teal-300 dark:opacity-[0.15]"
-          xmlns="http://w3.org"
-        >
-          <defs>
-            <pattern id="nav-micro-pattern" width="36" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
-              <text x="1" y="7" fill="currentColor" fontSize="5.5" fontWeight="700" fontFamily="'Caveat', cursive" letterSpacing="0.3">
-                MyNotePro
-              </text>
-              <text x="19" y="16" fill="currentColor" fontSize="5.5" fontWeight="700" fontFamily="'Caveat', cursive" letterSpacing="0.3">
-                MyNotePro
-              </text>
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#nav-micro-pattern)" />
-        </svg>
         <Nav3DItem label="Заметки" active={activeTab === 'notes'} onClick={() => onSelectTab('notes')}>
           <FileText size={19} strokeWidth={2.2} />
         </Nav3DItem>

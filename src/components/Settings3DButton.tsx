@@ -18,42 +18,42 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
         viewBox="0 0 72 96"
         className={`h-full w-full ${
           dark
-            ? 'drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]'
+            ? 'drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]'
             : 'drop-shadow-[0_4px_7px_rgba(13,148,136,0.36)]'
         }`}
         xmlns="http://w3.org"
       >
         <defs>
           <linearGradient id="sq-body" x1="0.15" y1="0" x2="0.85" y2="1">
-            <stop offset="0%" stopColor={dark ? '#2dd4bf' : '#99f6e4'} />
-            <stop offset="50%" stopColor={dark ? '#14b8a6' : '#2dd4bf'} />
-            <stop offset="100%" stopColor={dark ? '#0d9488' : '#14b8a6'} />
+            <stop offset="0%" stopColor={dark ? '#115e59' : '#99f6e4'} />
+            <stop offset="50%" stopColor={dark ? '#0f4c49' : '#2dd4bf'} />
+            <stop offset="100%" stopColor={dark ? '#042f2e' : '#14b8a6'} />
           </linearGradient>
           <linearGradient id="sq-rim" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity={dark ? 0.85 : 0.98} />
-            <stop offset="50%" stopColor="#99f6e4" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity={dark ? 0.65 : 0.95} />
+            <stop offset="0%" stopColor={dark ? '#5eead4' : '#ffffff'} stopOpacity={dark ? 0.55 : 0.98} />
+            <stop offset="50%" stopColor={dark ? '#14b8a6' : '#99f6e4'} stopOpacity={dark ? 0.45 : 0.7} />
+            <stop offset="100%" stopColor={dark ? '#2dd4bf' : '#ffffff'} stopOpacity={dark ? 0.4 : 0.95} />
           </linearGradient>
           <linearGradient id="sq-gloss" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity={dark ? 0.65 : 0.88} />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity={dark ? 0.22 : 0.88} />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
           </linearGradient>
           <linearGradient id="gear3d-face" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="60%" stopColor="#f0fdfa" />
-            <stop offset="100%" stopColor="#ccfbf1" />
+            <stop offset="60%" stopColor={dark ? '#ccfbf1' : '#f0fdfa'} />
+            <stop offset="100%" stopColor={dark ? '#99f6e4' : '#ccfbf1'} />
           </linearGradient>
           <linearGradient id="gear3d-side" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0f766e" />
-            <stop offset="100%" stopColor="#115e59" />
+            <stop offset="0%" stopColor={dark ? '#0d9488' : '#0f766e'} />
+            <stop offset="100%" stopColor={dark ? '#021c1b' : '#115e59'} />
           </linearGradient>
         </defs>
         <rect x="1.5" y="1.5" width="69" height="93" rx="20" fill="url(#sq-rim)" />
         <rect x="4" y="4" width="64" height="88" rx="18" fill="url(#sq-body)" />
         <path
           d="M8 72 C18 85, 54 85, 64 72 C62 84, 54 89, 36 89 C18 89, 10 84, 8 72 Z"
-          fill="#0f766e"
-          opacity={dark ? 0.28 : 0.16}
+          fill="#021c1b"
+          opacity={dark ? 0.45 : 0.16}
         />
         <path
           d="M11 22 C11 11, 20 7, 36 7 C52 7, 61 11, 61 22 C61 32, 49 36, 36 36 C23 36, 11 32, 11 22 Z"
@@ -61,18 +61,18 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
         />
         <path
           d="M7 28 C6 42, 6 56, 8 68"
-          stroke="#ffffff"
+          stroke={dark ? '#5eead4' : '#ffffff'}
           strokeWidth="2.2"
           strokeLinecap="round"
-          opacity={dark ? 0.5 : 0.75}
+          opacity={dark ? 0.35 : 0.75}
           fill="none"
         />
         <path
           d="M65 28 C66 42, 66 56, 64 68"
-          stroke="#ccfbf1"
+          stroke={dark ? '#2dd4bf' : '#ccfbf1'}
           strokeWidth="2"
           strokeLinecap="round"
-          opacity={dark ? 0.45 : 0.65}
+          opacity={dark ? 0.3 : 0.65}
           fill="none"
         />
         <g transform="translate(35, 49) rotate(14) scale(0.98, 1.12) skewY(-12)">
@@ -82,7 +82,7 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
               transform={`translate(${s * 0.85}, ${s * 0.75})`}
               d={gearPath}
               fill="url(#gear3d-side)"
-              opacity="0.78"
+              opacity="0.82"
             />
           ))}
           <path
@@ -95,8 +95,8 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
           <circle cx="0" cy="0" r="11" fill="none" stroke="#0d9488" strokeWidth="1.4" strokeOpacity="0.5" />
           <line x1="-11" y1="0" x2="-6.5" y2="0" stroke="#0d9488" strokeWidth="1.6" strokeOpacity="0.55" />
           <line x1="6.5" y1="0" x2="11" y2="0" stroke="#0d9488" strokeWidth="1.6" strokeOpacity="0.55" />
-          <circle cx="1.5" cy="1.2" r="6" fill="#0f766e" opacity="0.85" />
-          <circle cx="0" cy="0" r="5.6" fill="#2dd4bf" stroke="#ffffff" strokeWidth="1.3" />
+          <circle cx="1.5" cy="1.2" r="6" fill="#042f2e" opacity="0.85" />
+          <circle cx="0" cy="0" r="5.6" fill={dark ? '#14b8a6' : '#2dd4bf'} stroke="#ffffff" strokeWidth="1.3" />
         </g>
       </svg>
     </button>

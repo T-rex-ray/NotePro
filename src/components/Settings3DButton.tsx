@@ -38,14 +38,14 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
             <stop offset="0%" stopColor="#ffffff" stopOpacity={dark ? 0.22 : 0.75} />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
           </linearGradient>
-          <linearGradient id="gear3d-face" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="55%" stopColor="#f1f5f9" />
-            <stop offset="100%" stopColor="#cbd5e1" />
+          <linearGradient id="gear3d-face" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0%" stopColor="#cbd5e1" />
+            <stop offset="55%" stopColor="#b0bec5" />
+            <stop offset="100%" stopColor="#94a3b8" />
           </linearGradient>
           <linearGradient id="gear3d-side" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#94a3b8" />
-            <stop offset="100%" stopColor="#64748b" />
+            <stop offset="0%" stopColor="#64748b" />
+            <stop offset="100%" stopColor="#475569" />
           </linearGradient>
         </defs>
         <rect x="1.5" y="1.5" width="69" height="93" rx="20" fill="url(#sq-rim)" fillOpacity="0.85" />
@@ -82,21 +82,21 @@ export default function Settings3DButton({ dark, onClick }: Settings3DButtonProp
               transform={`translate(${s * 0.85}, ${s * 0.75})`}
               d={gearPath}
               fill="url(#gear3d-side)"
-              opacity="0.72"
+              opacity="0.78"
             />
           ))}
           <path
             d={gearPath}
             fill="url(#gear3d-face)"
-            stroke="#64748b"
-            strokeWidth="0.85"
-            strokeOpacity="0.45"
+            stroke="#475569"
+            strokeWidth="0.9"
+            strokeOpacity="0.55"
           />
-          <circle cx="0" cy="0" r="11" fill="none" stroke="#64748b" strokeWidth="1.4" strokeOpacity="0.45" />
-          <line x1="-11" y1="0" x2="-6.5" y2="0" stroke="#64748b" strokeWidth="1.6" strokeOpacity="0.5" />
-          <line x1="6.5" y1="0" x2="11" y2="0" stroke="#64748b" strokeWidth="1.6" strokeOpacity="0.5" />
-          <circle cx="1.5" cy="1.2" r="6" fill="#0d9488" opacity="0.7" />
-          <circle cx="0" cy="0" r="5.6" fill={dark ? '#14b8a6' : '#5eead4'} stroke="#f1f5f9" strokeWidth="1.3" />
+          <circle cx="0" cy="0" r="11" fill="none" stroke="#475569" strokeWidth="1.4" strokeOpacity="0.5" />
+          <line x1="-11" y1="0" x2="-6.5" y2="0" stroke="#475569" strokeWidth="1.6" strokeOpacity="0.55" />
+          <line x1="6.5" y1="0" x2="11" y2="0" stroke="#475569" strokeWidth="1.6" strokeOpacity="0.55" />
+          <circle cx="1.5" cy="1.2" r="6" fill="#0d9488" opacity="0.75" />
+          <circle cx="0" cy="0" r="5.6" fill={dark ? '#14b8a6' : '#5eead4'} stroke="#cbd5e1" strokeWidth="1.3" />
         </g>
       </svg>
     </button>

@@ -3,6 +3,7 @@ import NoteContextMenu, { type ContextAction } from './NoteContextMenu';
 import SettingsModal from './SettingsModal';
 import ViewSortSheet from './ViewSortSheet';
 interface NotesModalsProps {
+  dark: boolean;
   activeMenuNote: Note | null;
   selectedCount: number;
   allSelected: boolean;
@@ -16,6 +17,7 @@ interface NotesModalsProps {
   sortBy: SortBy;
   viewMode: ViewMode;
   toast: string;
+  onToggleTheme: () => void;
   onCloseMenu: () => void;
   onMenuAction: (a: ContextAction, n: Note) => void;
   onCloseSheet: () => void;
@@ -33,44 +35,10 @@ interface NotesModalsProps {
 export default function NotesModals(p: NotesModalsProps) {
   return (
     <>
-      <NoteContextMenu
-        note={p.activeMenuNote}
-        selectedCount={p.selectedCount}
-        allSelected={p.allSelected}
-        onClose={p.onCloseMenu}
-        onAction={p.onMenuAction}
-      />
-      <ViewSortSheet
-        open={p.sheetOpen}
-        selectedColor={p.colorFilter}
-        sortBy={p.sortBy}
-        viewMode={p.viewMode}
-        onClose={p.onCloseSheet}
-        onSelectColor={p.onSelectColorFilter}
-        onSelectSort={p.onChangeSortBy}
-        onSelectView={p.onChangeViewMode}
-      />
-      <ViewSortSheet
-        open={p.colorEditActive}
-        colorPickerOnly
-        selectedColor={p.currentEditColor}
-        sortBy={p.sortBy}
-        viewMode={p.viewMode}
-        onClose={p.onCloseColorEdit}
-        onSelectColor={(c) => { if (c !== 'all') p.onApplyNoteColor(c); }}
-        onSelectSort={p.onChangeSortBy}
-        onSelectView={p.onChangeViewMode}
-      />
-      <SettingsModal
-        open={p.settingsOpen}
-        trashedNotes={p.trashedNotes}
-        startupMode={p.startupMode}
-        onClose={p.onCloseSettings}
-        onChangeStartupMode={p.onChangeStartupMode}
-        onRestoreNote={p.onRestoreNote}
-        onDeleteForever={p.onDeleteForever}
-        onEmptyTrash={p.onEmptyTrash}
-      />
+      <NoteContextMenu note={p.activeMenuNote} selectedCount={p.selectedCount} allSelected={p.allSelected} onClose={p.onCloseMenu} onAction={p.onMenuAction} />
+      <ViewSortSheet open={p.sheetOpen} selectedColor={p.colorFilter} sortBy={p.sortBy} viewMode={p.viewMode} onClose={p.onCloseSheet} onSelectColor={p.onSelectColorFilter} onSelectSort={p.onChangeSortBy} onSelectView={p.onChangeViewMode} />
+      <ViewSortSheet open={p.colorEditActive} colorPickerOnly selectedColor={p.currentEditColor} sortBy={p.sortBy} viewMode={p.viewMode} onClose={p.onCloseColorEdit} onSelectColor={(c) => { if (c !== 'all') p.onApplyNoteColor(c); }} onSelectSort={p.onChangeSortBy} onSelectView={p.onChangeViewMode} />
+      <SettingsModal open={p.settingsOpen} dark={p.dark} trashedNotes={p.trashedNotes} startupMode={p.startupMode} onClose={p.onCloseSettings} onToggleTheme={p.onToggleTheme} onChangeStartupMode={p.onChangeStartupMode} onRestoreNote={p.onRestoreNote} onDeleteForever={p.onDeleteForever} onEmptyTrash={p.onEmptyTrash} />
       <div className={`pointer-events-none fixed inset-x-0 bottom-56 z-50 flex justify-center px-6 transition-opacity ${p.toast ? 'opacity-100' : 'opacity-0'}`}>
         <span className="rounded-full bg-slate-800 px-4 py-2 text-sm text-white shadow-lg">{p.toast}</span>
       </div>

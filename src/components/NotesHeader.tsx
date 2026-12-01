@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Moon, Palette, Search, Settings, Sun, X } from 'lucide-react';
+import { ChevronDown, Moon, Palette, Search, Sun, X } from 'lucide-react';
 import { NOTE_COLORS, type NoteColor, type SortBy } from '../lib/notes';
+import Settings3DButton from './Settings3DButton';
 interface NotesHeaderProps {
   dark: boolean;
   searchOpen: boolean;
@@ -70,15 +71,7 @@ export default function NotesHeader(p: NotesHeaderProps) {
             </button>
           </div>
         </div>
-        <button
-          onClick={p.onOpenSettings}
-          aria-label="Настройки"
-          style={{ top: 'max(env(safe-area-inset-top), 0.25rem)' }}
-          className={`!absolute bottom-1 right-1 z-20 flex w-9 items-center justify-center rounded-xl ${aquaBtn}`}
-        >
-          {gloss}
-          <span className="relative z-10"><Settings size={18} strokeWidth={2.2} /></span>
-        </button>
+        <Settings3DButton onClick={p.onOpenSettings} />
         {p.searchOpen && (
           <div className="relative z-10 mt-2">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700/60 dark:text-teal-300/60" />

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, RotateCcw, Trash2, X } from 'lucide-react';
 import { formatDateTime, notePreview, noteTitle, type Note } from '../lib/notes';
 interface SettingsModalProps {
@@ -22,20 +22,16 @@ export default function SettingsModal({
   onEmptyTrash,
 }: SettingsModalProps) {
   const [trashView, setTrashView] = useState(false);
-  const trashPushedRef = useRef(false);
   useEffect(() => {
-    if (!open) {
-      setTrashView(false);
-      trashPushedRef.current = false;
-    }
+    if (!open) setTrashView(false);
   }, [open]);
   useEffect(() => {
     if (!open) return;
-    const onPop = () => {
-      if (trashPushedRef.current) {
-        trashPushedRef.current = false;
+    const onPop = (e: PopStateEvent) => {
+      if (e.state?.modal === 'settings') {
         setTrashView(false);
-      } else {
+      } else if (e.state?.modal !== 'trash') {
+        setTrashView(false);
         onClose();
       }
     };
@@ -43,12 +39,11 @@ export default function SettingsModal({
     return () => window.removeEventListener('popstate', onPop);
   }, [open, onClose]);
   const openTrash = () => {
-    trashPushedRef.current = true;
     history.pushState({ modal: 'trash' }, '');
     setTrashView(true);
   };
   const closeTrash = () => {
-    if (trashPushedRef.current) {
+    if (history.state?.modal === 'trash') {
       history.back();
     } else {
       setTrashView(false);

@@ -57,16 +57,14 @@ export default function SettingsModal({
         style={{ paddingTop: 'max(env(safe-area-inset-top), 0.75rem)' }}
       >
         <div className="flex items-center gap-2">
-          {trashView && (
-            <button
-              onClick={closeTrash}
-              aria-label="Назад в настройки"
-              className="rounded-full p-2 text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              <ArrowLeft size={21} />
-            </button>
-          )}
-          <h2 className="pl-1 text-xl font-bold">
+          <button
+            onClick={trashView ? closeTrash : onClose}
+            aria-label={trashView ? 'Назад в настройки' : 'Назад на главный экран'}
+            className="rounded-full p-2 text-slate-600 transition hover:bg-slate-100 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            <ArrowLeft size={21} />
+          </button>
+          <h2 className="text-xl font-bold">
             {trashView ? `Корзина (${trashedNotes.length})` : 'Настройки'}
           </h2>
         </div>

@@ -13,8 +13,12 @@ export function usePullRefresh(onPullShort: () => void) {
     if (startYRef.current === null) return;
     const deltaY = (y ?? startYRef.current) - startYRef.current;
     startYRef.current = null;
-    if (deltaY > 130) window.location.reload();
-    else if (deltaY > 65) onPullShort();
+    if (deltaY > 115) {
+      if (navigator.vibrate) navigator.vibrate(25);
+      window.location.reload();
+    } else if (deltaY > 45) {
+      onPullShort();
+    }
   };
   return { mainRef, onTouchStart, onTouchEnd };
 }

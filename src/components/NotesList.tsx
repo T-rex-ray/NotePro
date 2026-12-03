@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
 import { NOTE_COLORS, noteTitle, type Note, type NoteColor, type SortBy, type ViewMode } from '../lib/notes';
+import { usePullRefresh } from '../lib/usePullRefresh';
 import { type BottomTab } from './BottomNavBar';
 import NoteCard from './NoteCard';
 import { type ContextAction } from './NoteContextMenu';
@@ -39,6 +40,7 @@ export default function NotesList(p: NotesListProps) {
   const [barCollapsed, setBarCollapsed] = useState(false);
   const [toast, setToast] = useState('');
   const settingsPushedRef = useRef(false);
+  const pull = usePullRefresh(() => { if (p.startupMode === 'quick' && barCollapsed) setBarCollapsed(false); });
   useEffect(() => { setBarCollapsed(p.startupMode === 'list'); }, [p.startupMode]);
   useEffect(() => {
     if (!toast) return;
@@ -46,10 +48,7 @@ export default function NotesList(p: NotesListProps) {
     return () => window.clearTimeout(t);
   }, [toast]);
   const openSettings = useCallback(() => {
-    if (!settingsPushedRef.current) {
-      settingsPushedRef.current = true;
-      history.pushState({ modal: 'settings' }, '');
-    }
+    if (!settingsPushedRef.current) { settingsPushedRef.current = true; history.pushState({ modal: 'settings' }, ''); }
     setSettingsOpen(true);
   }, []);
   const closeSettings = useCallback(() => {
@@ -77,6 +76,7 @@ export default function NotesList(p: NotesListProps) {
     setToast(next === 'quick' ? 'Режим: Быстрая панель' : 'Режим: Стандартный');
   };
   const handleMainTouch = (e: React.TouchEvent | React.MouseEvent) => {
+    if ('touches' in e) pull.onTouchStart(e.touches.item(0)?.clientY);
     if (selectedIds.length > 0 && e.target === e.currentTarget) { clearSelection(); return; }
     if (p.startupMode === 'quick' && !barCollapsed) setBarCollapsed(true);
   };
@@ -87,10 +87,7 @@ export default function NotesList(p: NotesListProps) {
     else if (tab === 'menu') openSettings();
   };
   const handleCardPress = (id: string) => {
-    if (selectedIds.length > 0) {
-      setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-      return;
-    }
+    if (selectedIds.length > 0) { setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])); return; }
     p.onOpen(id);
   };
   const filtered = useMemo(() => {
@@ -145,91 +142,25 @@ export default function NotesList(p: NotesListProps) {
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-slate-100/80 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <NotesWallpaper />
-      <NotesHeader
-        dark={p.dark}
-        searchOpen={searchOpen}
-        query={query}
-        sortBy={p.sortBy}
-        colorFilter={colorFilter}
-        onOpenSettings={openSettings}
-        onQueryChange={setQuery}
-        onCloseSearch={closeSearch}
-        onOpenSheet={() => setSheetOpen(true)}
-      />
-      <main
-        onTouchStartCapture={handleMainTouch}
-        onMouseDownCapture={handleMainTouch}
-        className={`relative z-10 min-h-0 flex-1 overflow-y-auto px-3 pt-1 ${
-          isSelecting ? 'pb-56' : showQuickBar ? 'pb-48' : 'pb-40'
-        }`}
-      >
+      <NotesHeader dark={p.dark} searchOpen={searchOpen} query={query} sortBy={p.sortBy} colorFilter={colorFilter} onOpenSettings={openSettings} onQueryChange={setQuery} onCloseSearch={closeSearch} onOpenSheet={() => setSheetOpen(true)} />
+      <main ref={pull.mainRef} onTouchStartCapture={handleMainTouch} onTouchEnd={(e) => pull.onTouchEnd(e.changedTouches.item(0)?.clientY)} onMouseDownCapture={handleMainTouch} className={`relative z-10 min-h-0 flex-1 overflow-y-auto px-3 pt-1 ${isSelecting ? 'pb-56' : showQuickBar ? 'pb-48' : 'pb-40'}`}>
         {filtered.length === 0 ? (
           <div className="mt-16 flex flex-col items-center text-center text-slate-400 dark:text-slate-500">
             <FileText size={48} strokeWidth={1.5} />
-            <p className="mt-4 text-sm">
-              {query || colorFilter !== 'all' ? 'Ничего не найдено' : 'Пока нет заметок.\nНажмите кнопку снизу, чтобы создать.'}
-            </p>
+            <p className="mt-4 text-sm">{query || colorFilter !== 'all' ? 'Ничего не найдено' : 'Пока нет заметок.\nНажмите кнопку снизу, чтобы создать.'}</p>
           </div>
         ) : (
           <ul className={gridClass}>
             {filtered.map((n) => (
               <li key={n.id}>
-                <NoteCard
-                  note={n}
-                  selected={selectedIds.includes(n.id)}
-                  multiSelectMode={isSelecting}
-                  viewMode={p.viewMode}
-                  onOpen={handleCardPress}
-                  onLongPress={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))}
-                />
+                <NoteCard note={n} selected={selectedIds.includes(n.id)} multiSelectMode={isSelecting} viewMode={p.viewMode} onOpen={handleCardPress} onLongPress={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))} />
               </li>
             ))}
           </ul>
         )}
       </main>
-      <NotesFooter
-        hidden={isSelecting}
-        showQuickBar={showQuickBar}
-        activeTab={activeTab}
-        isQuick={p.startupMode === 'quick'}
-        onCreate={p.onCreate}
-        onSelectTab={handleTab}
-        onToggleMode={toggleMode}
-      />
-      <NotesModals
-        dark={p.dark}
-        activeMenuNote={activeMenuNote}
-        selectedCount={selectedIds.length}
-        allSelected={filtered.length > 0 && selectedIds.length >= filtered.length}
-        colorEditActive={colorEditIds.length > 0}
-        currentEditColor={firstColorNote?.color ?? 'default'}
-        sheetOpen={sheetOpen}
-        settingsOpen={settingsOpen}
-        trashedNotes={p.trashedNotes}
-        startupMode={p.startupMode}
-        colorFilter={colorFilter}
-        sortBy={p.sortBy}
-        viewMode={p.viewMode}
-        toast={toast}
-        onToggleTheme={p.onToggleTheme}
-        onCloseMenu={clearSelection}
-        onMenuAction={handleMenuAction}
-        onCloseSheet={() => setSheetOpen(false)}
-        onSelectColorFilter={setColorFilter}
-        onChangeSortBy={p.onChangeSortBy}
-        onChangeViewMode={p.onChangeViewMode}
-        onCloseColorEdit={() => setColorEditIds([])}
-        onApplyNoteColor={(c) => {
-          colorEditIds.forEach((id) => p.onSetNoteColor(id, c));
-          setColorEditIds([]);
-          setToast('Цвет обновлён');
-        }}
-        onCloseSettings={closeSettings}
-        onChangeStartupMode={p.onChangeStartupMode}
-        onRestoreNote={p.onRestoreNote}
-        onDeleteForever={p.onDeleteForever}
-        onEmptyTrash={p.onEmptyTrash}
-      />
+      <NotesFooter hidden={isSelecting} showQuickBar={showQuickBar} activeTab={activeTab} isQuick={p.startupMode === 'quick'} onCreate={p.onCreate} onSelectTab={handleTab} onToggleMode={toggleMode} />
+      <NotesModals dark={p.dark} activeMenuNote={activeMenuNote} selectedCount={selectedIds.length} allSelected={filtered.length > 0 && selectedIds.length >= filtered.length} colorEditActive={colorEditIds.length > 0} currentEditColor={firstColorNote?.color ?? 'default'} sheetOpen={sheetOpen} settingsOpen={settingsOpen} trashedNotes={p.trashedNotes} startupMode={p.startupMode} colorFilter={colorFilter} sortBy={p.sortBy} viewMode={p.viewMode} toast={toast} onToggleTheme={p.onToggleTheme} onCloseMenu={clearSelection} onMenuAction={handleMenuAction} onCloseSheet={() => setSheetOpen(false)} onSelectColorFilter={setColorFilter} onChangeSortBy={p.onChangeSortBy} onChangeViewMode={p.onChangeViewMode} onCloseColorEdit={() => setColorEditIds([])} onApplyNoteColor={(c) => { colorEditIds.forEach((id) => p.onSetNoteColor(id, c)); setColorEditIds([]); setToast('Цвет обновлён'); }} onCloseSettings={closeSettings} onChangeStartupMode={p.onChangeStartupMode} onRestoreNote={p.onRestoreNote} onDeleteForever={p.onDeleteForever} onEmptyTrash={p.onEmptyTrash} />
     </div>
   );
 }

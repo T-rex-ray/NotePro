@@ -29,6 +29,8 @@ export default function Editor({
   onDelete,
 }: EditorProps) {
   const contentRef = useRef<HTMLTextAreaElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const pullStartYRef = useRef<number | null>(null);
   const lastTapRef = useRef(0);
   const [toast, setToast] = useState('');
   const [copied, setCopied] = useState(false);
@@ -110,6 +112,23 @@ export default function Editor({
     },
     [viewing, onStartEdit, optionsOpen]
   );
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    const scrollTop = (mainRef.current?.scrollTop ?? 0) + (contentRef.current?.scrollTop ?? 0);
+    if (scrollTop <= 2) {
+      pullStartYRef.current = e.touches.item(0)?.clientY ?? null;
+    } else {
+      pullStartYRef.current = null;
+    }
+  };
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    if (pullStartYRef.current === null) return;
+    const endY = e.changedTouches.item(0)?.clientY ?? pullStartYRef.current;
+    const deltaY = endY - pullStartYRef.current;
+    pullStartYRef.current = null;
+    if (deltaY > 70 && !viewing && (note.title.trim() || note.content.trim())) {
+      onFinishEdit();
+    }
+  };
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(''), 2200);
@@ -145,7 +164,13 @@ export default function Editor({
       <EditorHeader title={note.title} placeholder={viewing ? displayTitle : autoTitle || defaultPlaceholder} viewing={viewing} copied={copied} optionsOpen={optionsOpen} onBack={onBack} onFinishEdit={onFinishEdit} onStartEdit={onStartEdit} onTitleChange={(val) => onChange({ title: val })} onCopyAll={copyAll} onDelete={() => onDelete(note.id)} onToggleOptions={() => setOptionsOpen((v) => !v)} />
       <div className="relative flex min-h-0 flex-1 flex-col">
         <EditorOptionsBar open={optionsOpen} onAction={handleOptionAction} />
-        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-1.5 pb-4" onClick={handleMainClick}>
+        <main
+          ref={mainRef}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-1.5 pb-4"
+          onClick={handleMainClick}
+        >
           <div className="mb-1 flex shrink-0 items-center justify-between text-[10px] leading-none text-teal-800/55 dark:text-teal-300/50">
             <span>{viewing ? 'Просмотр' : 'Редактирование'}</span>
             <span>{formatDateTime(note.updatedAt)}</span>

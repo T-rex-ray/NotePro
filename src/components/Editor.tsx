@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Redo2, Undo2 } from 'lucide-react';
 import { formatDateTime, type Note } from '../lib/notes';
+import EditorFooter from './EditorFooter';
 import EditorHeader from './EditorHeader';
 import EditorOptionsBar, { type EditorOptionAction } from './EditorOptionsBar';
 interface EditorProps {
@@ -49,10 +49,7 @@ export default function Editor({
     vv.addEventListener('resize', onResize);
     vv.addEventListener('scroll', onResize);
     onResize();
-    return () => {
-      vv.removeEventListener('resize', onResize);
-      vv.removeEventListener('scroll', onResize);
-    };
+    return () => { vv.removeEventListener('resize', onResize); vv.removeEventListener('scroll', onResize); };
   }, []);
   useEffect(() => { setHistory([note.content]); setHistIdx(0); }, [note.id]);
   const handleContentChange = (val: string) => {
@@ -90,7 +87,6 @@ export default function Editor({
     return firstLine.length > 28 ? `${firstLine.slice(0, 28)}…` : firstLine;
   }, [note.content]);
   const displayTitle = note.title.trim() || autoTitle || defaultPlaceholder;
-  const charCount = useMemo(() => note.content.length, [note.content]);
   useEffect(() => {
     if (viewing) return;
     const el = contentRef.current;
@@ -114,13 +110,11 @@ export default function Editor({
   );
   const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     const scrollTop = (mainRef.current?.scrollTop ?? 0) + (contentRef.current?.scrollTop ?? 0);
-    if (scrollTop <= 2) pullStartYRef.current = e.touches.item(0)?.clientY ?? null;
-    else pullStartYRef.current = null;
+    pullStartYRef.current = scrollTop <= 2 ? (e.touches.item(0)?.clientY ?? null) : null;
   };
   const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
     if (pullStartYRef.current === null) return;
-    const endY = e.changedTouches.item(0)?.clientY ?? pullStartYRef.current;
-    const deltaY = endY - pullStartYRef.current;
+    const deltaY = (e.changedTouches.item(0)?.clientY ?? pullStartYRef.current) - pullStartYRef.current;
     pullStartYRef.current = null;
     if (deltaY > 70 && !viewing && (note.title.trim() || note.content.trim())) onFinishEdit();
   };
@@ -173,27 +167,7 @@ export default function Editor({
           )}
         </main>
       </div>
-      <footer className="sticky bottom-0 z-20 flex items-center justify-between border-t border-teal-200/60 bg-teal-50/95 px-4 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 text-xs text-teal-800/70 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 dark:text-slate-400">
-        <span>{charCount} симв.</span>
-        {viewing ? (
-          <span className="text-[11px] opacity-80">Двойной тап для правки</span>
-        ) : (
-          <>
-            <div className="flex items-center gap-6">
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleUndo} disabled={!canUndo} aria-label="Отменить" className={`rounded-full p-1.5 transition ${canUndo ? 'text-teal-800 hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800' : 'opacity-30 text-teal-800/50 dark:text-slate-600'}`}>
-                <Undo2 size={20} strokeWidth={2.2} />
-              </button>
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleRedo} disabled={!canRedo} aria-label="Повторить" className={`rounded-full p-1.5 transition ${canRedo ? 'text-teal-800 hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800' : 'opacity-30 text-teal-800/50 dark:text-slate-600'}`}>
-                <Redo2 size={20} strokeWidth={2.2} />
-              </button>
-            </div>
-            <span className={`flex items-center gap-1 transition-opacity duration-500 ${savedJustNow ? 'opacity-100' : 'opacity-0'}`}>
-              <Check size={13} className="text-teal-600 dark:text-teal-400" />
-              Сохранено
-            </span>
-          </>
-        )}
-      </footer>
+      <EditorFooter charCount={note.content.length} viewing={viewing} canUndo={canUndo} canRedo={canRedo} copied={copied} savedJustNow={savedJustNow} onUndo={handleUndo} onRedo={handleRedo} onCopyAll={copyAll} />
       <div className={`pointer-events-none fixed inset-x-0 bottom-16 z-30 flex justify-center px-6 transition-opacity ${toast ? 'opacity-100' : 'opacity-0'}`}>
         <span className="rounded-full bg-slate-800 px-4 py-2 text-sm text-white shadow-lg">{toast}</span>
       </div>

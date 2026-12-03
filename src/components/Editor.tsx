@@ -133,6 +133,29 @@ export default function Editor({
       setToast('Текст заметки скопирован');
     } catch { setToast('Не удалось скопировать'); }
   }, [note.title, note.content]);
+  const handlePaste = useCallback(async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (!clip) { setToast('Буфер обмена пуст'); return; }
+      const el = contentRef.current;
+      if (!viewing && el) {
+        const start = el.selectionStart ?? note.content.length;
+        const end = el.selectionEnd ?? note.content.length;
+        const next = note.content.slice(0, start) + clip + note.content.slice(end);
+        handleContentChange(next);
+        window.requestAnimationFrame(() => {
+          el.focus();
+          el.setSelectionRange(start + clip.length, start + clip.length);
+        });
+      } else {
+        const sep = note.content && !note.content.endsWith('\n') ? '\n' : '';
+        handleContentChange(note.content + sep + clip);
+      }
+      setToast('Вставлено из буфера');
+    } catch {
+      setToast('Нет доступа к буферу обмена');
+    }
+  }, [note.content, viewing]);
   const handleOptionAction = useCallback(
     async (action: EditorOptionAction) => {
       setOptionsOpen(false);
@@ -167,7 +190,7 @@ export default function Editor({
           )}
         </main>
       </div>
-      <EditorFooter charCount={note.content.length} viewing={viewing} canUndo={canUndo} canRedo={canRedo} copied={copied} savedJustNow={savedJustNow} onUndo={handleUndo} onRedo={handleRedo} onCopyAll={copyAll} />
+      <EditorFooter charCount={note.content.length} viewing={viewing} canUndo={canUndo} canRedo={canRedo} copied={copied} savedJustNow={savedJustNow} onUndo={handleUndo} onRedo={handleRedo} onCopyAll={copyAll} onPaste={handlePaste} />
       <div className={`pointer-events-none fixed inset-x-0 bottom-16 z-30 flex justify-center px-6 transition-opacity ${toast ? 'opacity-100' : 'opacity-0'}`}>
         <span className="rounded-full bg-slate-800 px-4 py-2 text-sm text-white shadow-lg">{toast}</span>
       </div>

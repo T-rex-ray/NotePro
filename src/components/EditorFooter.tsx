@@ -36,62 +36,64 @@ export default function EditorFooter(p: EditorFooterProps) {
           </button>
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-end gap-3 pl-3">
-          <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={p.onUndo}
-              disabled={!p.canUndo}
-              aria-label="Отменить"
-              className={`rounded-full p-1.5 transition ${
-                p.canUndo
-                  ? 'text-teal-800 hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800'
-                  : 'opacity-30 text-teal-800/50 dark:text-slate-600'
-              }`}
-            >
-              <Undo2 size={20} strokeWidth={2.2} />
-            </button>
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={p.onRedo}
-              disabled={!p.canRedo}
-              aria-label="Повторить"
-              className={`rounded-full p-1.5 transition ${
-                p.canRedo
-                  ? 'text-teal-800 hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800'
-                  : 'opacity-30 text-teal-800/50 dark:text-slate-600'
-              }`}
-            >
-              <Redo2 size={20} strokeWidth={2.2} />
-            </button>
+        <>
+          <div className="flex flex-1 items-center justify-center gap-3 pl-2">
+            <div className="flex items-center gap-5">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={p.onUndo}
+                disabled={!p.canUndo}
+                aria-label="Отменить"
+                className={`rounded-full p-1.5 transition ${
+                  p.canUndo
+                    ? 'text-teal-800 hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800'
+                    : 'opacity-30 text-teal-800/50 dark:text-slate-600'
+                }`}
+              >
+                <Undo2 size={20} strokeWidth={2.2} />
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={p.onRedo}
+                disabled={!p.canRedo}
+                aria-label="Повторить"
+                className={`rounded-full p-1.5 transition ${
+                  p.canRedo
+                    ? 'text-teal-800 hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800'
+                    : 'opacity-30 text-teal-800/50 dark:text-slate-600'
+                }`}
+              >
+                <Redo2 size={20} strokeWidth={2.2} />
+              </button>
+            </div>
+            <div className="h-4 w-px bg-teal-300/60 dark:bg-slate-700" />
+            <div className="flex items-center gap-3.5">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={p.onCopyAll}
+                aria-label="Копировать всё"
+                className="rounded-full p-1.5 text-teal-800 transition hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800"
+              >
+                {p.copied ? <Check size={19} className="text-teal-600 dark:text-teal-400" /> : <Copy size={19} strokeWidth={2.1} />}
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={p.onPaste}
+                aria-label="Вставить"
+                className="rounded-full p-1.5 text-teal-800 transition hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800"
+              >
+                <ClipboardCheck size={19} strokeWidth={2.1} />
+              </button>
+            </div>
           </div>
-          <div className="h-4 w-px bg-teal-300/60 dark:bg-slate-700" />
-          <div className="flex items-center gap-3.5">
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={p.onCopyAll}
-              aria-label="Копировать всё"
-              className="rounded-full p-1.5 text-teal-800 transition hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800"
-            >
-              {p.copied ? <Check size={19} className="text-teal-600 dark:text-teal-400" /> : <Copy size={19} strokeWidth={2.1} />}
-            </button>
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={p.onPaste}
-              aria-label="Вставить"
-              className="rounded-full p-1.5 text-teal-800 transition hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800"
-            >
-              <ClipboardCheck size={19} strokeWidth={2.1} />
-            </button>
-          </div>
-          <span className={`ml-1 flex items-center gap-1 transition-opacity duration-500 ${p.savedJustNow ? 'opacity-100' : 'opacity-0'}`}>
+          <span className={`flex shrink-0 items-center gap-1 transition-opacity duration-500 ${p.savedJustNow ? 'opacity-100' : 'opacity-0'}`}>
             <Check size={13} className="text-teal-600 dark:text-teal-400" />
           </span>
-        </div>
+        </>
       )}
     </footer>
   );

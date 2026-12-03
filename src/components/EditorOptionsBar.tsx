@@ -1,5 +1,6 @@
-import { Bell, FileDown, Lock, Mic, ScanText, Send } from 'lucide-react';
-export type EditorOptionAction = 'lock' | 'remind' | 'share' | 'ocr' | 'voice' | 'pdf';
+import { Bell, FileDown, Lock, ScanText, Search, Send } from 'lucide-react';
+import Nav3DItem from './Nav3DItem';
+export type EditorOptionAction = 'lock' | 'remind' | 'share' | 'ocr' | 'search' | 'pdf';
 interface EditorOptionsBarProps {
   open: boolean;
   onAction: (action: EditorOptionAction) => void;
@@ -9,27 +10,31 @@ const OPTIONS: { id: EditorOptionAction; label: string; icon: typeof Lock }[] = 
   { id: 'remind', label: 'Напомнить', icon: Bell },
   { id: 'share', label: 'Отправить', icon: Send },
   { id: 'ocr', label: 'С фото', icon: ScanText },
-  { id: 'voice', label: 'Голос', icon: Mic },
+  { id: 'search', label: 'Поиск', icon: Search },
   { id: 'pdf', label: 'PDF', icon: FileDown },
 ];
 export default function EditorOptionsBar({ open, onAction }: EditorOptionsBarProps) {
-  if (!open) return null;
   return (
-    <div className="absolute inset-x-3 top-2 z-20 bg-transparent p-1.5 transition-all">
-      <div className="grid grid-cols-6 gap-0.5">
-        {OPTIONS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => onAction(id)}
-            className="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-slate-900 transition hover:bg-slate-900/5 active:scale-95 dark:text-white dark:hover:bg-white/10"
-          >
-            <Icon size={19} strokeWidth={2.1} />
-            <span className="w-full truncate px-0.5 text-center text-[10px] font-semibold leading-tight">
-              {label}
-            </span>
-          </button>
-        ))}
+    <div
+      className={`grid shrink-0 overflow-hidden transition-all duration-200 ease-out ${
+        open
+          ? 'grid-rows-[1fr] border-b border-teal-200/70 bg-teal-100/45 opacity-100 dark:border-slate-800 dark:bg-slate-900/70'
+          : 'grid-rows-[0fr] border-b border-transparent opacity-0 pointer-events-none'
+      }`}
+    >
+      <div className="min-h-0">
+        <div className="grid grid-cols-6 gap-1 px-2 py-2.5">
+          {OPTIONS.map(({ id, label, icon: Icon }) => (
+            <div key={id} className="flex flex-col items-center gap-1">
+              <Nav3DItem label={label} onClick={() => onAction(id)}>
+                <Icon size={18} strokeWidth={2.1} />
+              </Nav3DItem>
+              <span className="w-full truncate text-center text-[10px] font-medium leading-none text-teal-900/80 dark:text-teal-200/80">
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

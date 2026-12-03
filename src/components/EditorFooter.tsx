@@ -1,4 +1,4 @@
-import { Check, ClipboardPaste, Copy, Redo2, Undo2 } from 'lucide-react';
+import { Check, ClipboardCheck, Copy, Redo2, Undo2 } from 'lucide-react';
 interface EditorFooterProps {
   charCount: number;
   viewing: boolean;
@@ -13,8 +13,8 @@ interface EditorFooterProps {
 }
 export default function EditorFooter(p: EditorFooterProps) {
   return (
-    <footer className="sticky bottom-0 z-20 flex items-center justify-between border-t border-teal-200/60 bg-teal-50/95 px-4 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 text-xs text-teal-800/70 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 dark:text-slate-400">
-      <span>{p.charCount} симв.</span>
+    <footer className="sticky bottom-0 z-20 flex items-center justify-between border-t border-teal-200/60 bg-teal-50/95 px-3.5 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 text-xs text-teal-800/70 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 dark:text-slate-400">
+      <span className="shrink-0">{p.charCount} симв.</span>
       {p.viewing ? (
         <div className="flex items-center gap-2">
           <span className="mr-1 text-[11px] opacity-80">Двойной тап для правки</span>
@@ -32,12 +32,12 @@ export default function EditorFooter(p: EditorFooterProps) {
             aria-label="Вставить"
             className="rounded-full p-1.5 text-teal-800 transition hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800"
           >
-            <ClipboardPaste size={18} strokeWidth={2.1} />
+            <ClipboardCheck size={18} strokeWidth={2.1} />
           </button>
         </div>
       ) : (
-        <>
-          <div className="flex items-center gap-2.5">
+        <div className="flex flex-1 items-center justify-end gap-3 pl-3">
+          <div className="flex items-center gap-5">
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
@@ -66,7 +66,9 @@ export default function EditorFooter(p: EditorFooterProps) {
             >
               <Redo2 size={20} strokeWidth={2.2} />
             </button>
-            <div className="mx-0.5 h-4 w-px bg-teal-300/60 dark:bg-slate-700" />
+          </div>
+          <div className="h-4 w-px bg-teal-300/60 dark:bg-slate-700" />
+          <div className="flex items-center gap-3.5">
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
@@ -83,14 +85,13 @@ export default function EditorFooter(p: EditorFooterProps) {
               aria-label="Вставить"
               className="rounded-full p-1.5 text-teal-800 transition hover:bg-teal-200/50 active:scale-90 dark:text-teal-300 dark:hover:bg-slate-800"
             >
-              <ClipboardPaste size={19} strokeWidth={2.1} />
+              <ClipboardCheck size={19} strokeWidth={2.1} />
             </button>
           </div>
-          <span className={`flex items-center gap-1 transition-opacity duration-500 ${p.savedJustNow ? 'opacity-100' : 'opacity-0'}`}>
+          <span className={`ml-1 flex items-center gap-1 transition-opacity duration-500 ${p.savedJustNow ? 'opacity-100' : 'opacity-0'}`}>
             <Check size={13} className="text-teal-600 dark:text-teal-400" />
-            Сохранено
           </span>
-        </>
+        </div>
       )}
     </footer>
   );

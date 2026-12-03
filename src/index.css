@@ -2,12 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-#root {
-  overscroll-behavior-y: contain;
-}
-
 .lined-paper {
   line-height: 28px;
   background-attachment: local;

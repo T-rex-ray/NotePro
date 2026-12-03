@@ -5,18 +5,19 @@ export default function Palette3DIcon({ dark }: Palette3DIconProps) {
   const palettePath =
     'M 0,-21 C 12,-21 21,-11 21,2 C 21,13 13,22 4,22 C -1,22 -1,15 -4,12 C -7,10 -11,14 -15,13 C -20,12 -22,4 -21,-5 C -19,-15 -10,-21 0,-21 Z';
   const extrudeSteps = [3.6, 2.8, 2.0, 1.2, 0.5];
-  const strokeColor = dark ? '#451a03' : '#78350f';
+  const strokeColor = dark ? '#451a03' : '#92400e';
+  const woodBrush = dark ? '#d4a373' : '#e6ccb2';
   return (
     <g transform="translate(36, 49) rotate(14) scale(0.95, 1.08) skewY(-12)">
       <defs>
         <linearGradient id="wood-pal-face" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0%" stopColor={dark ? '#f3d5b5' : '#faedcd'} />
-          <stop offset="55%" stopColor={dark ? '#e7bc91' : '#e6ccb2'} />
-          <stop offset="100%" stopColor={dark ? '#d4a373' : '#ddb892'} />
+          <stop offset="0%" stopColor={dark ? '#f3d5b5' : '#fefae0'} />
+          <stop offset="55%" stopColor={dark ? '#e7bc91' : '#f3e5cc'} />
+          <stop offset="100%" stopColor={dark ? '#d4a373' : '#e6ccb2'} />
         </linearGradient>
         <linearGradient id="wood-pal-side" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={dark ? '#9c6644' : '#b08968'} />
-          <stop offset="100%" stopColor={dark ? '#582f0e' : '#7f5539'} />
+          <stop offset="0%" stopColor={dark ? '#9c6644' : '#c69f7b'} />
+          <stop offset="100%" stopColor={dark ? '#582f0e' : '#9c6644'} />
         </linearGradient>
         <mask id="thumb-hole-mask">
           <rect x="-35" y="-35" width="70" height="70" fill="white" />
@@ -31,13 +32,13 @@ export default function Palette3DIcon({ dark }: Palette3DIconProps) {
           mask="url(#thumb-hole-mask)"
           d={palettePath}
           fill="url(#wood-pal-side)"
-          opacity={dark ? 0.88 : 0.75}
+          opacity={dark ? 0.88 : 0.72}
         />
       ))}
       {/* Нижний острый кончик кисточки, выходящий из отверстия */}
       <path
         d="M -10,8 L -7.5,21 L -6.5,8 Z"
-        fill="#d4a373"
+        fill={woodBrush}
         stroke={strokeColor}
         strokeWidth="1.2"
         strokeLinejoin="round"
@@ -83,7 +84,7 @@ export default function Palette3DIcon({ dark }: Palette3DIconProps) {
       <g transform="translate(-11, 2) rotate(-14)">
         <path
           d="M -2.2,3 L -2.6,-11 C -2.6,-13.5 2.6,-13.5 2.6,-11 L 2.2,3 Z"
-          fill="#d4a373"
+          fill={woodBrush}
           stroke={strokeColor}
           strokeWidth="1.2"
         />

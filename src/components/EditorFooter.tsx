@@ -68,7 +68,7 @@ export default function EditorFooter(p: EditorFooterProps) {
                 <Redo2 size={20} strokeWidth={2.2} />
               </button>
             </div>
-            <div className="ml-auto mr-7 flex items-center gap-3.5">
+            <div className="ml-auto mr-14 flex items-center gap-3.5">
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}

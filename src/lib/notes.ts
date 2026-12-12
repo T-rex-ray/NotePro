@@ -1,3 +1,4 @@
+import { type NoteGroup } from './groups';
 export type NoteColor =
   | 'default'
   | 'red'
@@ -19,6 +20,7 @@ export interface Note {
   updatedAt: number;
   deletedAt?: number;
   color?: NoteColor;
+  group?: NoteGroup;
   remindAt?: number;
 }
 export interface Settings {

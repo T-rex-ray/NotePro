@@ -1,3 +1,4 @@
+import { type NoteGroup } from './lib/groups';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Editor from './components/Editor';
 import NotesList from './components/NotesList';
@@ -133,8 +134,8 @@ export default function App() {
     applyScreen('view');
     history.replaceState({ screen: 'view', id }, '');
   }, [applyScreen, exitToList]);
-  const createNote = useCallback(() => {
-    const draft = makeNote();
+    const createNote = useCallback((group?: NoteGroup) => {
+    const draft = { ...makeNote(), group: group ?? 'other' };
     setNotes((p) => [draft, ...p]);
     applyActiveId(draft.id);
     applyScreen('edit');
@@ -231,6 +232,9 @@ export default function App() {
           onChangeSortBy={changeSortBy}
           onChangeViewMode={changeViewMode}
           onSetNoteColor={setNoteColor}
+                    onSetNoteGroup={(id, g) =>
+            setNotes((p) => p.map((n) => (n.id === id ? { ...n, group: g } : n)))
+                    }
           onMoveToTrash={moveToTrash}
           onRestoreNote={restoreNote}
           onDeleteForever={deleteForever}

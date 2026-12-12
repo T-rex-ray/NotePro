@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import {
   formatDateTime,
   NOTE_COLORS,
@@ -7,121 +7,110 @@ import {
   type Note,
   type ViewMode,
 } from '../lib/notes';
+import GroupIcon from './GroupIcon';
 interface NoteCardProps {
   note: Note;
   selected: boolean;
-  multiSelectMode?: boolean;
-  viewMode?: ViewMode;
+  multiSelectMode: boolean;
+  viewMode: ViewMode;
   onOpen: (id: string) => void;
   onLongPress: (id: string) => void;
+  onPressGroup?: (note: Note) => void;
 }
-export default function NoteCard({
-  note,
-  selected,
-  multiSelectMode = false,
-  viewMode = 'details',
-  onOpen,
-  onLongPress,
-}: NoteCardProps) {
+export default function NoteCard(p: NoteCardProps) {
   const timerRef = useRef<number | null>(null);
-  const startPosRef = useRef<{ x: number; y: number } | null>(null);
-  const longPressedRef = useRef(false);
-  const clearTimer = useCallback(() => {
+  const longFiredRef = useRef(false);
+  const colorMeta =
+    NOTE_COLORS.find((c) => c.id === (p.note.color ?? 'default')) ??
+    NOTE_COLORS[0];
+  const isCompact = p.viewMode === 'grid';
+  const clearTimer = () => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-  }, []);
-  useEffect(() => () => clearTimer(), [clearTimer]);
-  const handleStart = (x: number, y: number) => {
-    longPressedRef.current = false;
+  };
+  const startPress = () => {
+    longFiredRef.current = false;
     clearTimer();
-    if (multiSelectMode) return;
-    startPosRef.current = { x, y };
     timerRef.current = window.setTimeout(() => {
-      longPressedRef.current = true;
-      onLongPress(note.id);
-      if (navigator.vibrate) navigator.vibrate(25);
-    }, 450);
+      longFiredRef.current = true;
+      p.onLongPress(p.note.id);
+    }, 420);
   };
-  const handleMove = (x: number, y: number) => {
-    if (!startPosRef.current || timerRef.current === null) return;
-    if (Math.abs(x - startPosRef.current.x) > 10 || Math.abs(y - startPosRef.current.y) > 10) {
-      clearTimer();
-    }
-  };
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    clearTimer();
-    if (longPressedRef.current) {
-      longPressedRef.current = false;
+  const handleClick = () => {
+    if (longFiredRef.current) {
+      longFiredRef.current = false;
       return;
     }
-    onOpen(note.id);
+    p.onOpen(p.note.id);
   };
-  const colorObj = NOTE_COLORS.find((c) => c.id === (note.color ?? 'default')) ?? NOTE_COLORS;
-  const isTile = viewMode === 'grid' || viewMode === 'large-grid';
-  const isCompact = viewMode === 'list';
+  const handleGroupClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (p.multiSelectMode) {
+      p.onOpen(p.note.id);
+      return;
+    }
+    p.onPressGroup?.(p.note);
+  };
   return (
-    <button
-      type="button"
-      onTouchStart={(e) => {
-        e.stopPropagation();
-        const t = e.touches.item(0);
-        if (t) handleStart(t.clientX, t.clientY);
-      }}
-      onTouchMove={(e) => {
-        const t = e.touches.item(0);
-        if (t) handleMove(t.clientX, t.clientY);
-      }}
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={handleClick}
+      onTouchStart={startPress}
       onTouchEnd={clearTimer}
+      onTouchMove={clearTimer}
       onTouchCancel={clearTimer}
-      onMouseDown={(e) => {
-        e.stopPropagation();
-        handleStart(e.clientX, e.clientY);
-      }}
+      onMouseDown={startPress}
       onMouseUp={clearTimer}
       onMouseLeave={clearTimer}
       onContextMenu={(e) => e.preventDefault()}
-      onClick={handleClick}
-      className={`relative w-full select-none overflow-hidden rounded-2xl border text-left shadow-sm transition active:scale-[0.99] ${
-        isTile ? (viewMode === 'large-grid' ? 'flex h-40 flex-col p-3.5 pl-4' : 'flex h-28 flex-col p-2.5 pl-3.5') : isCompact ? 'py-3 pl-4 pr-3.5' : 'p-3.5 pl-4.5'
+      className={`relative overflow-hidden rounded-2xl border select-none transition active:scale-[0.99] ${
+        isCompact ? 'p-2.5' : 'px-3.5 py-2.5'
       } ${
-        selected
-          ? 'border-teal-500 bg-teal-50/90 ring-2 ring-teal-500/40 dark:border-teal-400 dark:bg-teal-950/60'
-          : 'border-slate-200 bg-white hover:border-teal-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-600'
+        p.selected
+          ? 'border-teal-500 bg-teal-50/90 dark:border-teal-400 dark:bg-teal-950/70'
+          : 'border-slate-200/80 bg-white/85 dark:border-slate-800 dark:bg-slate-900/80'
       }`}
     >
-      <span className={`absolute inset-y-0 left-0 w-1.5 ${colorObj.stripe}`} />
-      {isTile ? (
-        <>
-          <h2 className="line-clamp-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            {noteTitle(note)}
-          </h2>
-          <p className={`mt-1 flex-1 text-xs text-slate-500 dark:text-slate-400 ${viewMode === 'large-grid' ? 'line-clamp-4' : 'line-clamp-2'}`}>
-            {notePreview(note) || 'Пусто'}
-          </p>
-          <span className="mt-1.5 text-[10px] text-slate-400 dark:text-slate-500">
-            {formatDateTime(note.updatedAt)}
-          </span>
-        </>
-      ) : (
-        <>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="line-clamp-1 font-semibold text-slate-900 dark:text-slate-100">
-              {noteTitle(note)}
-            </h2>
-            <span className="shrink-0 text-xs text-slate-400 dark:text-slate-500">
-              {formatDateTime(note.updatedAt)}
-            </span>
+      <span
+        aria-hidden="true"
+        className={`absolute inset-y-0 left-0 w-1 ${colorMeta.stripe}`}
+      />
+      <div className="pl-1.5">
+        <div
+          className={`truncate font-semibold text-slate-900 dark:text-slate-100 ${
+            isCompact ? 'text-xs' : 'text-sm'
+          }`}
+        >
+          {noteTitle(p.note)}
+        </div>
+        {p.viewMode !== 'list' && notePreview(p.note) && (
+          <div
+            className={`mt-0.5 text-slate-500 dark:text-slate-400 ${
+              isCompact ? 'line-clamp-2 text-[11px]' : 'truncate text-xs'
+            }`}
+          >
+            {notePreview(p.note)}
           </div>
-          {!isCompact && notePreview(note) && (
-            <p className="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400">
-              {notePreview(note)}
-            </p>
-          )}
-        </>
-      )}
-    </button>
+        )}
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <span className="truncate text-[10px] text-slate-400 dark:text-slate-500">
+            {formatDateTime(p.note.updatedAt)}
+          </span>
+          <button
+            type="button"
+            onClick={handleGroupClick}
+            onTouchStart={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            aria-label="Группа заметки"
+            className="shrink-0 rounded-md p-0.5 text-teal-700/65 transition hover:bg-teal-100/70 active:scale-90 dark:text-teal-300/65 dark:hover:bg-teal-950"
+          >
+            <GroupIcon group={p.note.group} size={12} />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

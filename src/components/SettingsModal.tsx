@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Trash2, X } from 'lucide-react';
+import {
+  DEFAULT_GROUPS_PREFS,
+  type GroupsPrefs,
+} from '../lib/groupsPrefs';
 import { type Note } from '../lib/notes';
+import GroupsSettingsSection from './GroupsSettingsSection';
 import TrashView from './TrashView';
 interface SettingsModalProps {
   open: boolean;
   trashedNotes: Note[];
+  groupsPrefs?: GroupsPrefs;
+  onChangeGroupsPrefs?: (next: GroupsPrefs) => void;
   onClose: () => void;
   onRestoreNote: (id: string) => void;
   onDeleteForever: (id: string) => void;
@@ -36,6 +43,7 @@ export default function SettingsModal(p: SettingsModalProps) {
     else setTrashView(false);
   };
   if (!p.open) return null;
+  const prefs = p.groupsPrefs ?? DEFAULT_GROUPS_PREFS;
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <header
@@ -81,6 +89,10 @@ export default function SettingsModal(p: SettingsModalProps) {
           />
         ) : (
           <div className="space-y-3">
+            <GroupsSettingsSection
+              prefs={prefs}
+              onChange={(next) => p.onChangeGroupsPrefs?.(next)}
+            />
             <button
               type="button"
               onClick={openTrash}
@@ -93,7 +105,9 @@ export default function SettingsModal(p: SettingsModalProps) {
                 <div className="min-w-0">
                   <div className="font-semibold">Корзина</div>
                   <div className="text-xs text-slate-400">
-                    {p.trashedNotes.length > 0 ? `Заметок: ${p.trashedNotes.length}` : 'Удалённых заметок нет'}
+                    {p.trashedNotes.length > 0
+                      ? `Заметок: ${p.trashedNotes.length}`
+                      : 'Удалённых заметок нет'}
                   </div>
                 </div>
               </div>

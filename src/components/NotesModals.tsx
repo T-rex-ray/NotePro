@@ -1,5 +1,13 @@
-import { type Note, type NoteColor, type SortBy, type ViewMode } from '../lib/notes';
+import { type NoteGroup } from '../lib/groups';
+import { type GroupsPrefs } from '../lib/groupsPrefs';
+import {
+  type Note,
+  type NoteColor,
+  type SortBy,
+  type ViewMode,
+} from '../lib/notes';
 import AppearanceModal from './AppearanceModal';
+import GroupPickerSheet from './GroupPickerSheet';
 import NoteContextMenu, { type ContextAction } from './NoteContextMenu';
 import SettingsModal from './SettingsModal';
 import ViewSortSheet from './ViewSortSheet';
@@ -10,11 +18,13 @@ interface NotesModalsProps {
   allSelected: boolean;
   colorEditActive: boolean;
   currentEditColor: NoteColor;
+  groupEditNote?: Note | null;
   sheetOpen: boolean;
   appearanceOpen: boolean;
   settingsOpen: boolean;
   trashedNotes: Note[];
   startupMode: 'quick' | 'list';
+  groupsPrefs?: GroupsPrefs;
   colorFilter: NoteColor | 'all';
   sortBy: SortBy;
   viewMode: ViewMode;
@@ -28,9 +38,12 @@ interface NotesModalsProps {
   onChangeViewMode: (v: ViewMode) => void;
   onCloseColorEdit: () => void;
   onApplyNoteColor: (c: NoteColor) => void;
+  onCloseGroupEdit?: () => void;
+  onSelectNoteGroup?: (id: string, g: NoteGroup) => void;
   onCloseAppearance: () => void;
   onCloseSettings: () => void;
   onChangeStartupMode: (m: 'quick' | 'list') => void;
+  onChangeGroupsPrefs?: (next: GroupsPrefs) => void;
   onRestoreNote: (id: string) => void;
   onDeleteForever: (id: string) => void;
   onEmptyTrash: () => void;
@@ -68,6 +81,14 @@ export default function NotesModals(p: NotesModalsProps) {
         onSelectSort={p.onChangeSortBy}
         onSelectView={p.onChangeViewMode}
       />
+      <GroupPickerSheet
+        open={Boolean(p.groupEditNote)}
+        current={p.groupEditNote?.group}
+        onClose={() => p.onCloseGroupEdit?.()}
+        onSelect={(g) => {
+          if (p.groupEditNote) p.onSelectNoteGroup?.(p.groupEditNote.id, g);
+        }}
+      />
       <AppearanceModal
         open={p.appearanceOpen}
         dark={p.dark}
@@ -79,6 +100,8 @@ export default function NotesModals(p: NotesModalsProps) {
       <SettingsModal
         open={p.settingsOpen}
         trashedNotes={p.trashedNotes}
+        groupsPrefs={p.groupsPrefs}
+        onChangeGroupsPrefs={p.onChangeGroupsPrefs}
         onClose={p.onCloseSettings}
         onRestoreNote={p.onRestoreNote}
         onDeleteForever={p.onDeleteForever}

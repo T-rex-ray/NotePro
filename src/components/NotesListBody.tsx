@@ -33,11 +33,13 @@ export default function NotesListBody(p: NotesListBodyProps) {
   const pad = isSelecting ? 'pb-56' : p.showQuickBar ? 'pb-48' : 'pb-40';
   const showGroupNotes = Boolean(p.activeGroup || p.searchQuery.trim());
   const basePercent = p.groupsEnabled ? (p.inGroups ? 0 : -50) : 0;
-  const clampedDrag = p.groupsEnabled
-    ? p.inGroups
-      ? Math.min(24, p.dragX)
-      : Math.max(-24, p.dragX)
-    : 0;
+  const clampedDrag = !p.groupsEnabled
+    ? 0
+    : p.inGroups
+    ? p.activeGroup
+      ? p.dragX
+      : Math.min(24, p.dragX)
+    : Math.max(-24, p.dragX);
   return (
     <main
       ref={p.mainRef}

@@ -1,21 +1,27 @@
 import { type RefObject } from 'react';
-import { FileText } from 'lucide-react';
 import { type NoteGroup } from '../lib/groups';
 import { type Note, type ViewMode } from '../lib/notes';
 import ActiveGroupBanner from './ActiveGroupBanner';
 import GroupsGrid from './GroupsGrid';
-import NoteCard from './NoteCard';
+import NotesCardsGrid from './NotesCardsGrid';
 interface NotesListBodyProps {
   mainRef: RefObject<HTMLElement | null>;
   notes: Note[];
-  filtered: Note[];
+  allFiltered: Note[];
+  groupFiltered: Note[];
   selectedIds: string[];
+  inGroups: boolean;
+  groupsEnabled: boolean;
   activeGroup: NoteGroup | null;
-  showGroupsGrid: boolean;
+  searchQuery: string;
   showQuickBar: boolean;
   viewMode: ViewMode;
-  emptyFilter: boolean;
+  emptyAllFilter: boolean;
+  emptyGroupFilter: boolean;
+  dragX: number;
+  dragging: boolean;
   onTouchStart: (e: React.TouchEvent | React.MouseEvent) => void;
+  onTouchMove: (e: React.TouchEvent) => void;
   onTouchEnd: (e: React.TouchEvent) => void;
   onSelectGroup: (g: NoteGroup | null) => void;
   onCardOpen: (id: string) => void;
@@ -24,55 +30,74 @@ interface NotesListBodyProps {
 }
 export default function NotesListBody(p: NotesListBodyProps) {
   const isSelecting = p.selectedIds.length > 0;
-  const gridClass =
-    p.viewMode === 'grid'
-      ? 'grid grid-cols-3 gap-2'
-      : p.viewMode === 'large-grid'
-      ? 'grid grid-cols-2 gap-2.5'
-      : 'space-y-1.5';
   const pad = isSelecting ? 'pb-56' : p.showQuickBar ? 'pb-48' : 'pb-40';
+  const showGroupNotes = Boolean(p.activeGroup || p.searchQuery.trim());
+  const basePercent = p.groupsEnabled ? (p.inGroups ? 0 : -50) : 0;
+  const clampedDrag = p.groupsEnabled
+    ? p.inGroups
+      ? Math.min(24, p.dragX)
+      : Math.max(-24, p.dragX)
+    : 0;
   return (
     <main
       ref={p.mainRef}
       onTouchStartCapture={p.onTouchStart}
+      onTouchMove={p.onTouchMove}
       onTouchEnd={p.onTouchEnd}
       onMouseDownCapture={p.onTouchStart}
-      className={`relative z-10 min-h-0 flex-1 overflow-y-auto px-3 pt-1 ${pad}`}
+      className="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pt-1"
     >
-      {p.activeGroup && (
-        <ActiveGroupBanner
-          group={p.activeGroup}
-          onBackToGroups={() => p.onSelectGroup(null)}
-        />
-      )}
-      {p.showGroupsGrid ? (
-        <GroupsGrid notes={p.notes} onSelectGroup={p.onSelectGroup} />
-      ) : p.filtered.length === 0 ? (
-        <div className="mt-16 flex flex-col items-center text-center text-slate-400 dark:text-slate-500">
-          <FileText size={48} strokeWidth={1.5} />
-          <p className="mt-4 text-sm">
-            {p.emptyFilter
-              ? 'Ничего не найдено'
-              : 'Пока нет заметок.\nНажмите кнопку снизу, чтобы создать.'}
-          </p>
-        </div>
-      ) : (
-        <ul className={gridClass}>
-          {p.filtered.map((n) => (
-            <li key={n.id}>
-              <NoteCard
-                note={n}
-                selected={p.selectedIds.includes(n.id)}
-                multiSelectMode={isSelecting}
+      <div
+        style={{
+          width: p.groupsEnabled ? '200%' : '100%',
+          transform: `translate3d(calc(${basePercent}% + ${clampedDrag}px), 0, 0)`,
+        }}
+        className={`flex min-h-full ${
+          p.dragging ? '' : 'transition-transform duration-300 ease-out'
+        }`}
+      >
+        {p.groupsEnabled && (
+          <section className={`w-1/2 shrink-0 px-3 ${pad}`}>
+            {p.activeGroup && (
+              <ActiveGroupBanner
+                group={p.activeGroup}
+                onBackToGroups={() => p.onSelectGroup(null)}
+              />
+            )}
+            {showGroupNotes ? (
+              <NotesCardsGrid
+                notes={p.groupFiltered}
+                selectedIds={p.selectedIds}
                 viewMode={p.viewMode}
-                onOpen={p.onCardOpen}
-                onLongPress={p.onCardLongPress}
+                emptyFilter={p.emptyGroupFilter}
+                onCardOpen={p.onCardOpen}
+                onCardLongPress={p.onCardLongPress}
                 onPressGroup={p.onPressGroup}
               />
-            </li>
-          ))}
-        </ul>
-      )}
+            ) : (
+              <GroupsGrid
+                notes={p.notes}
+                onSelectGroup={(g) => p.onSelectGroup(g)}
+              />
+            )}
+          </section>
+        )}
+        <section
+          className={`${
+            p.groupsEnabled ? 'w-1/2' : 'w-full'
+          } shrink-0 px-3 ${pad}`}
+        >
+          <NotesCardsGrid
+            notes={p.allFiltered}
+            selectedIds={p.selectedIds}
+            viewMode={p.viewMode}
+            emptyFilter={p.emptyAllFilter}
+            onCardOpen={p.onCardOpen}
+            onCardLongPress={p.onCardLongPress}
+            onPressGroup={p.onPressGroup}
+          />
+        </section>
+      </div>
     </main>
   );
 }

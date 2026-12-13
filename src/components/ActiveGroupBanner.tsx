@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { groupLabel, type NoteGroup } from '../lib/groups';
 import GroupIcon from './GroupIcon';
 interface ActiveGroupBannerProps {
@@ -10,19 +9,16 @@ export default function ActiveGroupBanner({
   onBackToGroups,
 }: ActiveGroupBannerProps) {
   return (
-    <div className="mb-2 flex items-center justify-between rounded-xl border border-teal-300/60 bg-teal-100/70 px-3 py-1.5 text-teal-950 backdrop-blur-xs dark:border-teal-700/50 dark:bg-teal-950/75 dark:text-teal-100">
-      <div className="flex items-center gap-2 text-xs font-semibold">
-        <GroupIcon group={group} size={15} />
-        <span>{groupLabel(group)}</span>
-      </div>
+    <div className="mb-2 flex items-center">
       <button
         type="button"
         onClick={onBackToGroups}
-        aria-label="К списку групп"
-        className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-teal-800 transition hover:bg-teal-200/60 active:scale-95 dark:text-teal-300 dark:hover:bg-teal-900/70"
+        aria-label="Вернуться к группам"
+        style={{ WebkitBackdropFilter: 'blur(6px)', backdropFilter: 'blur(6px)' }}
+        className="inline-flex items-center gap-1.5 rounded-xl border border-teal-300/70 bg-teal-100/80 px-2.5 py-1 text-xs font-semibold text-teal-950 shadow-2xs transition hover:bg-teal-200/70 active:scale-95 dark:border-teal-700/60 dark:bg-teal-950/80 dark:text-teal-100 dark:hover:bg-teal-900/75"
       >
-        <span>Группы</span>
-        <X size={13} />
+        <GroupIcon group={group} size={14} />
+        <span>{groupLabel(group)}</span>
       </button>
     </div>
   );

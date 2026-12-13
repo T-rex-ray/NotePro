@@ -48,12 +48,17 @@ export default function NotesList(p: NotesListProps) {
   const grp = useGroupsNavigation();
   const pull = usePullRefresh(() => {
     if (p.startupMode === 'quick' && barCollapsed) setBarCollapsed(false);
-  });
+  }, !grp.inGroups);
   const isSelecting = selectedIds.length > 0;
   const swipe = useHorizontalSwipe({
     enabled: grp.prefs.enabled && !isSelecting,
-    onSwipeRight: () => { if (!grp.inGroups) grp.openGroups(); },
-    onSwipeLeft: () => { if (grp.inGroups) grp.stepLeft(); },
+    onSwipeRight: () => {
+      if (!grp.inGroups) grp.openGroups();
+      else if (grp.activeGroup) grp.selectGroup(null);
+    },
+    onSwipeLeft: () => {
+      if (grp.inGroups) grp.backToAll();
+    },
   });
   const allFiltered = useFilteredNotes(p.notes, query, colorFilter, p.sortBy);
   const groupFiltered = useFilteredNotes(p.notes, query, colorFilter, p.sortBy, grp.activeGroup);
@@ -109,7 +114,7 @@ export default function NotesList(p: NotesListProps) {
     swipe.onTouchEnd(t?.clientX, t?.clientY);
   };
   const handleTab = (tab: BottomTab) => {
-    if (tab === 'notes') { setActiveTab('notes'); grp.resetToAll(); if (searchOpen) closeSearch(); }
+    if (tab === 'notes') { setActiveTab('notes'); grp.backToAll(); if (searchOpen) closeSearch(); }
     else if (tab === 'search') { if (searchOpen) closeSearch(); else { setActiveTab('search'); setSearchOpen(true); } }
     else if (tab === 'calendar') setToast('Календарь заметок — добавим следующим шагом');
     else if (tab === 'menu') openModal('settings');
@@ -121,7 +126,7 @@ export default function NotesList(p: NotesListProps) {
     <div className="relative flex h-full min-h-0 flex-col bg-slate-100/80 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <NotesWallpaper />
       <NotesHeader dark={p.dark} searchOpen={searchOpen} query={query} sortBy={p.sortBy} colorFilter={colorFilter} onOpenSettings={() => openModal('appearance')} onQueryChange={setQuery} onCloseSearch={closeSearch} onOpenSheet={() => setSheetOpen(true)} />
-      <NotesListBody mainRef={pull.mainRef} notes={p.notes} allFiltered={allFiltered} groupFiltered={groupFiltered} selectedIds={selectedIds} inGroups={grp.inGroups} groupsEnabled={grp.prefs.enabled} activeGroup={grp.activeGroup} searchQuery={query} showQuickBar={showQuickBar} viewMode={p.viewMode} emptyAllFilter={Boolean(query || colorFilter !== 'all')} emptyGroupFilter={Boolean(query || colorFilter !== 'all' || grp.activeGroup)} dragX={swipe.dragX} dragging={swipe.dragging} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onSelectGroup={grp.setActiveGroup} onCardOpen={(id) => isSelecting ? setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]) : p.onOpen(id)} onCardLongPress={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))} onPressGroup={setGroupEditNote} />
+      <NotesListBody mainRef={pull.mainRef} notes={p.notes} allFiltered={allFiltered} groupFiltered={groupFiltered} selectedIds={selectedIds} inGroups={grp.inGroups} groupsEnabled={grp.prefs.enabled} activeGroup={grp.activeGroup} searchQuery={query} showQuickBar={showQuickBar} viewMode={p.viewMode} emptyAllFilter={Boolean(query || colorFilter !== 'all')} emptyGroupFilter={Boolean(query || colorFilter !== 'all' || grp.activeGroup)} dragX={swipe.dragX} dragging={swipe.dragging} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onSelectGroup={grp.selectGroup} onCardOpen={(id) => isSelecting ? setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]) : p.onOpen(id)} onCardLongPress={(id) => setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]))} onPressGroup={setGroupEditNote} />
       <NotesFooter hidden={isSelecting} showQuickBar={showQuickBar} activeTab={activeTab} isQuick={p.startupMode === 'quick'} onCreate={() => p.onCreate(grp.activeGroup ?? undefined)} onSelectTab={handleTab} onToggleMode={toggleMode} />
       <NotesModals dark={p.dark} activeMenuNote={activeMenuNote} selectedCount={selectedIds.length} allSelected={visibleList.length > 0 && selectedIds.length >= visibleList.length} colorEditActive={colorEditIds.length > 0} currentEditColor={firstColorNote?.color ?? 'default'} groupEditNote={groupEditNote} sheetOpen={sheetOpen} appearanceOpen={appearanceOpen} settingsOpen={settingsOpen} trashedNotes={p.trashedNotes} startupMode={p.startupMode} groupsPrefs={grp.prefs} colorFilter={colorFilter} sortBy={p.sortBy} viewMode={p.viewMode} toast={toast} onToggleTheme={p.onToggleTheme} onCloseMenu={() => setSelectedIds([])} onMenuAction={(action, note) => runNoteMenuAction({ action, note, selectedIds, filtered: visibleList, setSelectedIds, setColorEditIds, onMoveToTrash: p.onMoveToTrash, setToast })} onCloseSheet={() => setSheetOpen(false)} onSelectColorFilter={setColorFilter} onChangeSortBy={p.onChangeSortBy} onChangeViewMode={p.onChangeViewMode} onCloseColorEdit={() => setColorEditIds([])} onApplyNoteColor={(c) => { colorEditIds.forEach((id) => p.onSetNoteColor(id, c)); setColorEditIds([]); setToast('Цвет обновлён'); }} onCloseGroupEdit={() => setGroupEditNote(null)} onSelectNoteGroup={(id, g) => { p.onSetNoteGroup?.(id, g); setToast('Группа обновлена'); }} onCloseAppearance={closeModal} onCloseSettings={closeModal} onChangeStartupMode={p.onChangeStartupMode} onChangeGroupsPrefs={grp.setPrefs} onRestoreNote={p.onRestoreNote} onDeleteForever={p.onDeleteForever} onEmptyTrash={p.onEmptyTrash} />
     </div>

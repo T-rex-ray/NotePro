@@ -11,6 +11,7 @@ export const DEFAULT_GROUPS: GroupMeta[] = [
   { id: 'hobby', label: 'Хобби' },
   { id: 'other', label: 'Разное' },
 ];
+export const NOTE_GROUPS = DEFAULT_GROUPS;
 const CUSTOM_GROUPS_KEY = 'mynotepro_custom_groups_v1';
 export function loadCustomGroups(): GroupMeta[] {
   try {

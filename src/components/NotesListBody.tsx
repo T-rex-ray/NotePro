@@ -1,12 +1,14 @@
 import { type RefObject } from 'react';
-import { type NoteGroup } from '../lib/groups';
+import { type GroupMeta, type NoteGroup } from '../lib/groups';
 import { type Note, type ViewMode } from '../lib/notes';
 import ActiveGroupBanner from './ActiveGroupBanner';
 import GroupsGrid from './GroupsGrid';
 import NotesCardsGrid from './NotesCardsGrid';
+
 interface NotesListBodyProps {
   mainRef: RefObject<HTMLElement | null>;
   notes: Note[];
+  groups?: GroupMeta[];
   allFiltered: Note[];
   groupFiltered: Note[];
   selectedIds: string[];
@@ -24,10 +26,13 @@ interface NotesListBodyProps {
   onTouchMove: (e: React.TouchEvent) => void;
   onTouchEnd: (e: React.TouchEvent) => void;
   onSelectGroup: (g: NoteGroup | null) => void;
+  onCreateGroup?: () => void;
+  onEditGroup?: (g: GroupMeta) => void;
   onCardOpen: (id: string) => void;
   onCardLongPress: (id: string) => void;
   onPressGroup: (note: Note) => void;
 }
+
 export default function NotesListBody(p: NotesListBodyProps) {
   const isSelecting = p.selectedIds.length > 0;
   const pad = isSelecting ? 'pb-56' : p.showQuickBar ? 'pb-48' : 'pb-40';
@@ -40,6 +45,7 @@ export default function NotesListBody(p: NotesListBodyProps) {
       ? p.dragX
       : Math.min(24, p.dragX)
     : Math.max(-24, p.dragX);
+
   return (
     <main
       ref={p.mainRef}
@@ -63,12 +69,14 @@ export default function NotesListBody(p: NotesListBodyProps) {
             {p.activeGroup && (
               <ActiveGroupBanner
                 group={p.activeGroup}
+                groups={p.groups}
                 onBackToGroups={() => p.onSelectGroup(null)}
               />
             )}
             {showGroupNotes ? (
               <NotesCardsGrid
                 notes={p.groupFiltered}
+                groups={p.groups}
                 selectedIds={p.selectedIds}
                 viewMode={p.viewMode}
                 emptyFilter={p.emptyGroupFilter}
@@ -79,7 +87,10 @@ export default function NotesListBody(p: NotesListBodyProps) {
             ) : (
               <GroupsGrid
                 notes={p.notes}
+                groups={p.groups}
                 onSelectGroup={(g) => p.onSelectGroup(g)}
+                onCreateGroup={p.onCreateGroup}
+                onEditGroup={p.onEditGroup}
               />
             )}
           </section>
@@ -91,6 +102,7 @@ export default function NotesListBody(p: NotesListBodyProps) {
         >
           <NotesCardsGrid
             notes={p.allFiltered}
+            groups={p.groups}
             selectedIds={p.selectedIds}
             viewMode={p.viewMode}
             emptyFilter={p.emptyAllFilter}

@@ -18,7 +18,9 @@ export default function CreateGroupModal({
   onDelete,
 }: CreateGroupModalProps) {
   const [label, setLabel] = useState('');
-  const = useState<string | undefined>(undefined);
+  const imgState = useState<string | undefined>(undefined);
+  const image = imgState[0];
+  const setImage = imgState[1];
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);

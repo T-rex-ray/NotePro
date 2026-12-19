@@ -1,4 +1,4 @@
-import { type NoteGroup } from '../lib/groups';
+import { type GroupMeta, type NoteGroup } from '../lib/groups';
 import { type GroupsPrefs } from '../lib/groupsPrefs';
 import {
   type Note,
@@ -7,10 +7,12 @@ import {
   type ViewMode,
 } from '../lib/notes';
 import AppearanceModal from './AppearanceModal';
+import CreateGroupModal from './CreateGroupModal';
 import GroupPickerSheet from './GroupPickerSheet';
 import NoteContextMenu, { type ContextAction } from './NoteContextMenu';
 import SettingsModal from './SettingsModal';
 import ViewSortSheet from './ViewSortSheet';
+
 interface NotesModalsProps {
   dark: boolean;
   activeMenuNote: Note | null;
@@ -19,6 +21,9 @@ interface NotesModalsProps {
   colorEditActive: boolean;
   currentEditColor: NoteColor;
   groupEditNote?: Note | null;
+  groups?: GroupMeta[];
+  groupFormOpen?: boolean;
+  editingGroup?: GroupMeta | null;
   sheetOpen: boolean;
   appearanceOpen: boolean;
   settingsOpen: boolean;
@@ -40,6 +45,10 @@ interface NotesModalsProps {
   onApplyNoteColor: (c: NoteColor) => void;
   onCloseGroupEdit?: () => void;
   onSelectNoteGroup?: (id: string, g: NoteGroup) => void;
+  onOpenCreateGroup?: (forNote?: Note | null) => void;
+  onCloseGroupForm?: () => void;
+  onSaveGroup?: (data: { id?: string; label: string; image?: string }) => void;
+  onDeleteGroup?: (id: string) => void;
   onCloseAppearance: () => void;
   onCloseSettings: () => void;
   onChangeStartupMode: (m: 'quick' | 'list') => void;
@@ -48,6 +57,7 @@ interface NotesModalsProps {
   onDeleteForever: (id: string) => void;
   onEmptyTrash: () => void;
 }
+
 export default function NotesModals(p: NotesModalsProps) {
   return (
     <>
@@ -84,10 +94,19 @@ export default function NotesModals(p: NotesModalsProps) {
       <GroupPickerSheet
         open={Boolean(p.groupEditNote)}
         current={p.groupEditNote?.group}
+        groups={p.groups}
         onClose={() => p.onCloseGroupEdit?.()}
         onSelect={(g) => {
           if (p.groupEditNote) p.onSelectNoteGroup?.(p.groupEditNote.id, g);
         }}
+        onCreateGroup={() => p.onOpenCreateGroup?.(p.groupEditNote)}
+      />
+      <CreateGroupModal
+        open={Boolean(p.groupFormOpen)}
+        editingGroup={p.editingGroup}
+        onClose={() => p.onCloseGroupForm?.()}
+        onSave={(data) => p.onSaveGroup?.(data)}
+        onDelete={(id) => p.onDeleteGroup?.(id)}
       />
       <AppearanceModal
         open={p.appearanceOpen}

@@ -66,19 +66,33 @@ export default function NoteCard(p: NoteCardProps) {
       onMouseUp={clearTimer}
       onMouseLeave={clearTimer}
       onContextMenu={(e) => e.preventDefault()}
-      className={`relative overflow-hidden rounded-2xl border select-none transition active:scale-[0.99] ${
-        isCompact ? 'p-2.5' : 'px-3.5 py-2.5'
-      } ${
+      className={`relative flex items-stretch overflow-hidden rounded-2xl border select-none transition active:scale-[0.99] ${
         p.selected
           ? 'border-teal-500 bg-teal-50/90 dark:border-teal-400 dark:bg-teal-950/70'
           : 'border-slate-200/80 bg-white/85 dark:border-slate-800 dark:bg-slate-900/80'
       }`}
     >
-      <span
-        aria-hidden="true"
-        className={`absolute inset-y-0 left-0 w-1 ${colorMeta.stripe}`}
-      />
-      <div className="pl-1.5">
+      <button
+        type="button"
+        onClick={handleGroupClick}
+        onTouchStart={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        aria-label="Группа заметки"
+        className={`relative flex shrink-0 items-center justify-center border-r border-slate-200/70 bg-teal-50/75 text-teal-800 transition hover:bg-teal-100/80 active:brightness-95 dark:border-slate-800 dark:bg-teal-950/45 dark:text-teal-300 dark:hover:bg-teal-900/50 ${
+          isCompact ? 'w-5' : 'w-7'
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={`absolute inset-y-0 left-0 w-1 ${colorMeta.stripe}`}
+        />
+        <GroupIcon group={p.note.group} size={isCompact ? 12 : 15} />
+      </button>
+      <div
+        className={`min-w-0 flex-1 ${
+          isCompact ? 'py-2 pr-2 pl-2' : 'py-2.5 pr-3.5 pl-2.5'
+        }`}
+      >
         <div
           className={`truncate font-semibold text-slate-900 dark:text-slate-100 ${
             isCompact ? 'text-xs' : 'text-sm'
@@ -95,20 +109,10 @@ export default function NoteCard(p: NoteCardProps) {
             {notePreview(p.note)}
           </div>
         )}
-        <div className="mt-1.5 flex items-center justify-between gap-2">
+        <div className="mt-1.5 flex justify-end">
           <span className="truncate text-[10px] text-slate-400 dark:text-slate-500">
             {formatDateTime(p.note.updatedAt)}
           </span>
-          <button
-            type="button"
-            onClick={handleGroupClick}
-            onTouchStart={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
-            aria-label="Группа заметки"
-            className="shrink-0 rounded-md p-0.5 text-teal-700/65 transition hover:bg-teal-100/70 active:scale-90 dark:text-teal-300/65 dark:hover:bg-teal-950"
-          >
-            <GroupIcon group={p.note.group} size={12} />
-          </button>
         </div>
       </div>
     </div>

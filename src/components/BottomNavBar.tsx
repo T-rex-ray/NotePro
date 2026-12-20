@@ -19,29 +19,31 @@ export default function BottomNavBar({
   onToggleMode,
   onAddGroup,
 }: BottomNavBarProps) {
-  const itemClass = (tab: BottomTab) =>
-    `flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-90 ${
-      activeTab === tab
-        ? 'text-teal-800 dark:text-teal-200'
-        : 'text-teal-900/50 hover:text-teal-950 dark:text-teal-300/60 dark:hover:text-teal-100'
+  const btnClass = (active: boolean) =>
+    `relative flex h-12 w-12 items-center justify-center rounded-2xl border transition-all duration-150 active:scale-90 ${
+      active
+        ? 'border-teal-400/75 bg-white/90 text-teal-800 shadow-[0_6px_18px_rgba(13,148,136,0.20),inset_0_1.5px_2px_rgba(255,255,255,1),inset_0_-2px_4px_rgba(13,148,136,0.12)] dark:border-teal-400/45 dark:bg-slate-800/90 dark:text-teal-200 dark:shadow-[0_6px_18px_rgba(0,0,0,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.18)]'
+        : 'border-teal-300/60 bg-white/70 text-teal-900/75 shadow-[0_4px_14px_rgba(13,148,136,0.12),inset_0_1.5px_2px_rgba(255,255,255,0.95),inset_0_-1.5px_3px_rgba(13,148,136,0.08)] hover:bg-white/85 hover:text-teal-950 dark:border-teal-700/45 dark:bg-slate-900/70 dark:text-teal-300/80 dark:shadow-[0_4px_14px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.1)]'
     }`;
+
+  const glassStyle = {
+    WebkitBackdropFilter: 'blur(10px)',
+    backdropFilter: 'blur(10px)',
+  };
 
   return (
     <nav
       aria-label="Навигация"
-      style={{
-        paddingBottom: 'max(env(safe-area-inset-bottom), 0.35rem)',
-        WebkitBackdropFilter: 'blur(8px)',
-        backdropFilter: 'blur(8px)',
-      }}
-      className="pointer-events-auto relative border-t border-teal-300/50 bg-teal-200/45 px-3 pt-1.5 shadow-[0_-4px_18px_rgba(15,118,110,0.10),inset_0_1px_1.5px_rgba(255,255,255,0.75)] dark:border-teal-800/50 dark:bg-slate-900/75 dark:shadow-[0_-6px_22px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.08)]"
+      style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.55rem)' }}
+      className="pointer-events-auto relative px-3 pt-1.5"
     >
       <div className="mx-auto flex max-w-md items-center justify-around">
         <button
           type="button"
           onClick={() => onSelectTab('notes')}
           aria-label="Заметки"
-          className={itemClass('notes')}
+          style={glassStyle}
+          className={btnClass(activeTab === 'notes')}
         >
           <FileText size={21} strokeWidth={2} />
         </button>
@@ -50,7 +52,8 @@ export default function BottomNavBar({
           type="button"
           onClick={() => onSelectTab('calendar')}
           aria-label="Календарь"
-          className={itemClass('calendar')}
+          style={glassStyle}
+          className={btnClass(activeTab === 'calendar')}
         >
           <CalendarDays size={21} strokeWidth={2} />
         </button>
@@ -65,13 +68,13 @@ export default function BottomNavBar({
               ? 'Стандартный режим'
               : 'Режим быстрой заметки'
           }
-          style={{ WebkitBackdropFilter: 'blur(10px)', backdropFilter: 'blur(10px)' }}
-          className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-300/70 bg-teal-300/30 text-teal-900 shadow-[0_6px_16px_rgba(13,148,136,0.20),inset_0_1.5px_2px_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(13,148,136,0.16)] transition hover:bg-teal-300/45 active:scale-90 dark:border-teal-400/30 dark:bg-teal-400/15 dark:text-teal-200 dark:shadow-[0_6px_18px_rgba(0,0,0,0.5),inset_0_1px_1.5px_rgba(255,255,255,0.18),inset_0_-2px_5px_rgba(0,0,0,0.4)]"
+          style={glassStyle}
+          className={btnClass(false)}
         >
           {inGroups ? (
             <Plus size={22} strokeWidth={2.4} />
           ) : (
-            <RefreshCw size={20} strokeWidth={2.2} />
+            <RefreshCw size={20} strokeWidth={2.1} />
           )}
         </button>
 
@@ -79,7 +82,8 @@ export default function BottomNavBar({
           type="button"
           onClick={() => onSelectTab('search')}
           aria-label={inGroups ? 'Поиск групп' : 'Поиск'}
-          className={itemClass('search')}
+          style={glassStyle}
+          className={btnClass(activeTab === 'search')}
         >
           <Search size={21} strokeWidth={2} />
         </button>
@@ -88,7 +92,8 @@ export default function BottomNavBar({
           type="button"
           onClick={() => onSelectTab('menu')}
           aria-label="Меню"
-          className={itemClass('menu')}
+          style={glassStyle}
+          className={btnClass(activeTab === 'menu')}
         >
           <Menu size={21} strokeWidth={2} />
         </button>

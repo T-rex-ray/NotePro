@@ -1,9 +1,11 @@
-import { Home, Layers, Zap } from 'lucide-react';
+import { Home, Layers } from 'lucide-react';
 import { type GroupsPrefs } from '../lib/groupsPrefs';
+
 interface GroupsSettingsSectionProps {
   prefs: GroupsPrefs;
   onChange: (next: GroupsPrefs) => void;
 }
+
 function SwitchPill({ checked }: { checked: boolean }) {
   return (
     <span
@@ -19,6 +21,7 @@ function SwitchPill({ checked }: { checked: boolean }) {
     </span>
   );
 }
+
 export default function GroupsSettingsSection({
   prefs,
   onChange,
@@ -31,6 +34,7 @@ export default function GroupsSettingsSection({
       startOnGroups: enabled ? prefs.startOnGroups : false,
     });
   };
+
   return (
     <>
       <button
@@ -51,52 +55,28 @@ export default function GroupsSettingsSection({
         </div>
         <SwitchPill checked={prefs.enabled} />
       </button>
+
       {prefs.enabled && (
-        <>
-          <button
-            type="button"
-            onClick={() =>
-              onChange({ ...prefs, startOnGroups: !prefs.startOnGroups })
-            }
-            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-teal-300 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-800"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400">
-                <Home size={20} />
-              </div>
-              <div className="min-w-0">
-                <div className="font-semibold">Старт с групп</div>
-                <div className="text-xs text-slate-400">
-                  Открывать ярлыки групп при запуске
-                </div>
+        <button
+          type="button"
+          onClick={() =>
+            onChange({ ...prefs, startOnGroups: !prefs.startOnGroups })
+          }
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-teal-300 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-800"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400">
+              <Home size={20} />
+            </div>
+            <div className="min-w-0">
+              <div className="font-semibold">Старт с групп</div>
+              <div className="text-xs text-slate-400">
+                Открывать ярлыки групп при запуске
               </div>
             </div>
-            <SwitchPill checked={prefs.startOnGroups} />
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              onChange({
-                ...prefs,
-                quickBarInGroups: !prefs.quickBarInGroups,
-              })
-            }
-            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-teal-300 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-800"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400">
-                <Zap size={20} />
-              </div>
-              <div className="min-w-0">
-                <div className="font-semibold">Быстрая панель в группах</div>
-                <div className="text-xs text-slate-400">
-                  Поле ввода на экране групп
-                </div>
-              </div>
-            </div>
-            <SwitchPill checked={prefs.quickBarInGroups} />
-          </button>
-        </>
+          </div>
+          <SwitchPill checked={prefs.startOnGroups} />
+        </button>
       )}
     </>
   );

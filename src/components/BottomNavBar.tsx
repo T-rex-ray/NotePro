@@ -20,26 +20,22 @@ export default function BottomNavBar({
   onAddGroup,
 }: BottomNavBarProps) {
   const itemClass = (tab: BottomTab) =>
-    `relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-200 active:scale-90 ${
+    `flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-90 ${
       activeTab === tab
-        ? 'border border-teal-400/50 bg-white/75 text-teal-800 shadow-[0_4px_12px_rgba(13,148,136,0.18),inset_0_1.5px_2px_rgba(255,255,255,0.95)] dark:border-teal-400/35 dark:bg-teal-400/20 dark:text-teal-200 dark:shadow-[0_4px_14px_rgba(0,0,0,0.45),inset_0_1px_1.5px_rgba(255,255,255,0.2)]'
-        : 'text-teal-900/70 hover:bg-white/40 hover:text-teal-950 dark:text-teal-300/75 dark:hover:bg-slate-800/60 dark:hover:text-teal-100'
+        ? 'text-teal-800 dark:text-teal-200'
+        : 'text-teal-900/50 hover:text-teal-950 dark:text-teal-300/60 dark:hover:text-teal-100'
     }`;
 
   return (
     <nav
       aria-label="Навигация"
       style={{
-        paddingBottom: 'max(env(safe-area-inset-bottom), 0.45rem)',
-        WebkitBackdropFilter: 'blur(14px)',
-        backdropFilter: 'blur(14px)',
+        paddingBottom: 'max(env(safe-area-inset-bottom), 0.35rem)',
+        WebkitBackdropFilter: 'blur(8px)',
+        backdropFilter: 'blur(8px)',
       }}
-      className="pointer-events-auto relative overflow-hidden border-t border-white/75 bg-gradient-to-b from-teal-100/80 via-teal-200/65 to-teal-300/75 px-3 pt-2 shadow-[0_-8px_28px_rgba(15,118,110,0.18),inset_0_2px_3px_rgba(255,255,255,0.92)] dark:border-teal-500/25 dark:from-slate-800/85 dark:via-slate-900/85 dark:to-slate-950/90 dark:shadow-[0_-10px_30px_rgba(0,0,0,0.65),inset_0_1.5px_2px_rgba(255,255,255,0.12)]"
+      className="pointer-events-auto relative border-t border-teal-300/50 bg-teal-200/45 px-3 pt-1.5 shadow-[0_-4px_18px_rgba(15,118,110,0.10),inset_0_1px_1.5px_rgba(255,255,255,0.75)] dark:border-teal-800/50 dark:bg-slate-900/75 dark:shadow-[0_-6px_22px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.08)]"
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent opacity-90 dark:via-teal-300/40"
-      />
       <div className="mx-auto flex max-w-md items-center justify-around">
         <button
           type="button"
@@ -69,11 +65,11 @@ export default function BottomNavBar({
               ? 'Стандартный режим'
               : 'Режим быстрой заметки'
           }
-          style={{ WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)' }}
-          className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/85 bg-gradient-to-b from-white/75 via-teal-200/60 to-teal-400/55 text-teal-900 shadow-[0_8px_20px_rgba(13,148,136,0.28),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-3px_6px_rgba(13,148,136,0.28)] transition-all duration-200 hover:brightness-105 active:scale-90 dark:border-teal-300/35 dark:from-teal-400/30 dark:via-teal-500/20 dark:to-teal-700/30 dark:text-teal-100 dark:shadow-[0_8px_22px_rgba(0,0,0,0.6),inset_0_1.5px_2px_rgba(255,255,255,0.25),inset_0_-3px_6px_rgba(0,0,0,0.5)]"
+          style={{ WebkitBackdropFilter: 'blur(10px)', backdropFilter: 'blur(10px)' }}
+          className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-300/70 bg-teal-300/30 text-teal-900 shadow-[0_6px_16px_rgba(13,148,136,0.20),inset_0_1.5px_2px_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(13,148,136,0.16)] transition hover:bg-teal-300/45 active:scale-90 dark:border-teal-400/30 dark:bg-teal-400/15 dark:text-teal-200 dark:shadow-[0_6px_18px_rgba(0,0,0,0.5),inset_0_1px_1.5px_rgba(255,255,255,0.18),inset_0_-2px_5px_rgba(0,0,0,0.4)]"
         >
           {inGroups ? (
-            <Plus size={22} strokeWidth={2.5} />
+            <Plus size={22} strokeWidth={2.4} />
           ) : (
             <RefreshCw size={20} strokeWidth={2.2} />
           )}

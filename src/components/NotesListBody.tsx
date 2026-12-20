@@ -26,7 +26,6 @@ interface NotesListBodyProps {
   onTouchMove: (e: React.TouchEvent) => void;
   onTouchEnd: (e: React.TouchEvent) => void;
   onSelectGroup: (g: NoteGroup | null) => void;
-  onCreateGroup?: () => void;
   onEditGroup?: (g: GroupMeta) => void;
   onCardOpen: (id: string) => void;
   onCardLongPress: (id: string) => void;
@@ -36,7 +35,7 @@ interface NotesListBodyProps {
 export default function NotesListBody(p: NotesListBodyProps) {
   const isSelecting = p.selectedIds.length > 0;
   const pad = isSelecting ? 'pb-56' : p.showQuickBar ? 'pb-48' : 'pb-40';
-  const showGroupNotes = Boolean(p.activeGroup || p.searchQuery.trim());
+  const showGroupNotes = Boolean(p.activeGroup);
   const basePercent = p.groupsEnabled ? (p.inGroups ? 0 : -50) : 0;
   const clampedDrag = !p.groupsEnabled
     ? 0
@@ -88,8 +87,8 @@ export default function NotesListBody(p: NotesListBodyProps) {
               <GroupsGrid
                 notes={p.notes}
                 groups={p.groups}
+                searchQuery={p.searchQuery}
                 onSelectGroup={(g) => p.onSelectGroup(g)}
-                onCreateGroup={p.onCreateGroup}
                 onEditGroup={p.onEditGroup}
               />
             )}

@@ -17,6 +17,15 @@ export default function BottomNavBar({
   onToggleMode,
   onAddGroup,
 }: BottomNavBarProps) {
+  const blurActive = () => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  };
+  const select = (tab: BottomTab) => {
+    blurActive();
+    onSelectTab(tab);
+  };
   return (
     <div
       className="pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 pt-2"
@@ -26,16 +35,20 @@ export default function BottomNavBar({
         style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
         className="flex w-full max-w-md items-center justify-around rounded-2xl border border-white/60 bg-transparent px-2 py-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.1)] dark:border-white/15 dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
       >
-        <Nav3DItem label="Заметки" active={activeTab === 'notes'} onClick={() => onSelectTab('notes')}>
+        <Nav3DItem label="Заметки" active={activeTab === 'notes'} onClick={() => select('notes')}>
           <FileText size={19} strokeWidth={2.2} />
         </Nav3DItem>
-        <Nav3DItem label="Календарь" active={activeTab === 'calendar'} onClick={() => onSelectTab('calendar')}>
+        <Nav3DItem label="Календарь" active={activeTab === 'calendar'} onClick={() => select('calendar')}>
           <Calendar size={19} strokeWidth={2.2} />
         </Nav3DItem>
         <Nav3DItem
           label={inGroups ? 'Добавить группу' : isQuick ? 'Быстрый режим' : 'Стандартный режим'}
           center
-          onClick={() => (inGroups ? onAddGroup?.() : onToggleMode())}
+          onClick={() => {
+            blurActive();
+            if (inGroups) onAddGroup?.();
+            else onToggleMode();
+          }}
         >
           {inGroups ? (
             <Plus size={21} strokeWidth={2.4} />
@@ -50,11 +63,11 @@ export default function BottomNavBar({
         <Nav3DItem
           label={inGroups ? 'Поиск групп' : 'Поиск'}
           active={activeTab === 'search'}
-          onClick={() => onSelectTab('search')}
+          onClick={() => select('search')}
         >
           <Search size={19} strokeWidth={2.2} />
         </Nav3DItem>
-        <Nav3DItem label="Меню" active={activeTab === 'menu'} onClick={() => onSelectTab('menu')}>
+        <Nav3DItem label="Меню" active={activeTab === 'menu'} onClick={() => select('menu')}>
           <Menu size={19} strokeWidth={2.2} />
         </Nav3DItem>
       </nav>

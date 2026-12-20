@@ -32,8 +32,8 @@ export default function BottomNavBar({
       style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.65rem)' }}
     >
       <nav
-        style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
-        className="flex w-full max-w-md items-center justify-around rounded-2xl border border-white/60 bg-white/55 px-2 py-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.1)] dark:border-white/15 dark:bg-slate-900/65 dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+        style={{ WebkitBackdropFilter: 'blur(10px)', backdropFilter: 'blur(10px)' }}
+        className="flex w-full max-w-md items-center justify-around rounded-2xl border border-white/80 bg-white/85 px-2 py-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.1)] dark:border-white/15 dark:bg-slate-900/85 dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
       >
         <Nav3DItem label="Заметки" active={activeTab === 'notes'} onClick={() => select('notes')}>
           <FileText size={19} strokeWidth={2.2} />

@@ -8,6 +8,8 @@ interface NotesHeaderProps {
   query: string;
   sortBy: SortBy;
   colorFilter: NoteColor | 'all';
+  hideSortBar?: boolean;
+  searchPlaceholder?: string;
   onOpenSettings: () => void;
   onQueryChange: (val: string) => void;
   onCloseSearch: () => void;
@@ -48,20 +50,22 @@ export default function NotesHeader(p: NotesHeaderProps) {
         {p.searchOpen && (
           <div className="relative z-10 mt-2">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-700/60 dark:text-teal-300/60" />
-            <input ref={inputRef} type="text" value={p.query} onChange={(e) => p.onQueryChange(e.target.value)} placeholder="Поиск заметок…" className="w-full rounded-xl border border-teal-300/70 bg-white/90 py-1.5 pl-10 pr-9 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-teal-500 focus:bg-white dark:border-teal-700/60 dark:bg-slate-900/80 dark:text-white dark:focus:bg-slate-900" />
+            <input ref={inputRef} type="text" value={p.query} onChange={(e) => p.onQueryChange(e.target.value)} placeholder={p.searchPlaceholder ?? 'Поиск заметок…'} className="w-full rounded-xl border border-teal-300/70 bg-white/90 py-1.5 pl-10 pr-9 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-teal-500 focus:bg-white dark:border-teal-700/60 dark:bg-slate-900/80 dark:text-white dark:focus:bg-slate-900" />
             <button onClick={p.onCloseSearch} aria-label="Закрыть" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 hover:bg-teal-200/40">
               <X size={16} />
             </button>
           </div>
         )}
       </div>
-      <div className="px-3 pt-1">
-        <button type="button" onClick={p.onOpenSheet} className="flex w-full items-center justify-center gap-1 rounded-xl bg-white/80 py-0.5 text-[11px] font-medium text-slate-500 backdrop-blur-xs transition hover:bg-white active:scale-[0.99] dark:bg-slate-800/70 dark:text-slate-400 dark:hover:bg-slate-800">
-          <span>{SORT_LABELS[p.sortBy]}</span>
-          {p.colorFilter !== 'all' && <span className={`h-2 w-2 rounded-full ${stripe}`} />}
-          <ChevronDown size={12} />
-        </button>
-      </div>
+      {!p.hideSortBar && (
+        <div className="px-3 pt-1">
+          <button type="button" onClick={p.onOpenSheet} className="flex w-full items-center justify-center gap-1 rounded-xl bg-white/80 py-0.5 text-[11px] font-medium text-slate-500 backdrop-blur-xs transition hover:bg-white active:scale-[0.99] dark:bg-slate-800/70 dark:text-slate-400 dark:hover:bg-slate-800">
+            <span>{SORT_LABELS[p.sortBy]}</span>
+            {p.colorFilter !== 'all' && <span className={`h-2 w-2 rounded-full ${stripe}`} />}
+            <ChevronDown size={12} />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   getAllGroups,
   resolveGroup,
@@ -6,7 +6,8 @@ import {
   type NoteGroup,
 } from '../lib/groups';
 import { type Note } from '../lib/notes';
-import GroupIcon from './GroupIcon';
+import { useGroupGridDrag } from '../lib/useGroupGridDrag';
+import GroupTileCard from './GroupTileCard';
 
 interface GroupsGridProps {
   notes: Note[];
@@ -14,6 +15,9 @@ interface GroupsGridProps {
   searchQuery?: string;
   onSelectGroup: (group: NoteGroup) => void;
   onEditGroup?: (group: GroupMeta) => void;
+  onDeleteGroup?: (id: string) => void;
+  onReorderGroups?: (fromId: string, toId: string) => void;
+  onEditModeChange?: (editing: boolean) => void;
 }
 
 function countLabel(count: number): string {
@@ -25,38 +29,72 @@ function countLabel(count: number): string {
   return `${count} заметок`;
 }
 
-export default function GroupsGrid({
-  notes,
-  groups,
-  searchQuery = '',
-  onSelectGroup,
-  onEditGroup,
-}: GroupsGridProps) {
-  const allGroups = groups ?? getAllGroups();
+export default function GroupsGrid(p: GroupsGridProps) {
+  const allGroups = p.groups ?? getAllGroups();
+  const drag = useGroupGridDrag(p.onReorderGroups);
+
+  const setEditing = (next: boolean) => {
+    drag.setEditMode(next);
+    p.onEditModeChange?.(next);
+  };
+
   const counts: Record<string, number> = {};
   allGroups.forEach((g) => {
     counts[g.id] = 0;
   });
-
   notes.forEach((n) => {
     const id = resolveGroup(n.group, allGroups);
     counts[id] = (counts[id] ?? 0) + 1;
   });
 
-  const q = searchQuery.trim().toLowerCase();
+  const q = (p.searchQuery ?? '').trim().toLowerCase();
   const visibleGroups = q
     ? allGroups.filter((g) => g.label.toLowerCase().includes(q))
     : allGroups;
 
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!drag.draggingId) return;
+    const t = e.touches.item(0);
+    if (t) drag.moveDrag(t.clientX, t.clientY);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!drag.draggingId) return;
+    drag.moveDrag(e.clientX, e.clientY);
+  };
+
+  const handleTouchEnd = () => {
+    drag.endDrag();
+    if (drag.editMode) p.onEditModeChange?.(true);
+  };
+
   return (
-    <div className="pt-2">
-      <div className="mb-2.5 flex items-center justify-between px-1">
+    <div
+      onClick={() => { if (drag.editMode) setEditing(false); }}
+      onTouchMove={handleTouchMove}
+      onMouseMove={handleMouseMove}
+      onTouchEnd={handleTouchEnd}
+      onMouseUp={handleTouchEnd}
+      className={`pt-2 ${drag.editMode ? 'touch-none' : ''}`}
+    >
+      <div className="mb-2.5 flex min-h-[28px] items-center justify-between px-1">
         <span className="text-xs font-semibold uppercase tracking-wider text-teal-900/60 dark:text-teal-300/60">
-          Группы
+          {drag.editMode ? 'Перетащите для сортировки' : 'Группы'}
         </span>
-        <span className="text-[11px] text-slate-400 dark:text-slate-500">
-          Свайп влево — все заметки
-        </span>
+        {drag.editMode ? (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setEditing(false); }}
+            className="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-3 py-1 text-xs font-semibold text-white shadow-xs transition active:scale-95"
+          >
+            <Check size={14} strokeWidth={2.5} />
+            <span>Готово</span>
+          </button>
+        ) : (
+          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            Свайп влево — все заметки
+          </span>
+        )}
       </div>
 
       {visibleGroups.length === 0 ? (
@@ -64,43 +102,28 @@ export default function GroupsGrid({
           Группы не найдены
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="grid grid-cols-2 gap-3"
+        >
           {visibleGroups.map((g) => (
-            <div
+            <GroupTileCard
               key={g.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => onSelectGroup(g.id)}
-              style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
-              className="relative flex min-h-[124px] cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-teal-300/55 bg-white/60 p-4 text-left shadow-[0_4px_16px_rgba(13,148,136,0.12),inset_0_1.5px_2px_rgba(255,255,255,0.85)] transition active:scale-[0.97] dark:border-teal-700/45 dark:bg-slate-900/60 dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-teal-300/50 bg-teal-100/70 text-teal-800 dark:border-teal-600/40 dark:bg-teal-950/80 dark:text-teal-300">
-                  <GroupIcon group={g.id} groups={allGroups} size={22} />
-                </div>
-                {g.custom && onEditGroup && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEditGroup(g);
-                    }}
-                    aria-label="Редактировать группу"
-                    className="rounded-lg p-1.5 text-teal-800/60 transition hover:bg-teal-100/80 active:scale-90 dark:text-teal-300/60 dark:hover:bg-slate-800"
-                  >
-                    <Pencil size={14} />
-                  </button>
-                )}
-              </div>
-              <div className="mt-4">
-                <div className="truncate text-base font-bold text-slate-900 dark:text-slate-100">
-                  {g.label}
-                </div>
-                <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  {countLabel(counts[g.id] ?? 0)}
-                </div>
-              </div>
-            </div>
+              group={g}
+              allGroups={allGroups}
+              countText={countLabel(counts[g.id] ?? 0)}
+              editMode={drag.editMode}
+              isDragging={drag.draggingId === g.id}
+              onTap={() => {
+                if (drag.consumeLongPress() || drag.editMode) return;
+                p.onSelectGroup(g.id);
+              }}
+              onStartPress={() => drag.startPress(g.id)}
+              onCancelPress={drag.clearTimer}
+              onStartDrag={() => drag.startDrag(g.id)}
+              onEdit={() => p.onEditGroup?.(g)}
+              onDelete={() => p.onDeleteGroup?.(g.id)}
+            />
           ))}
         </div>
       )}

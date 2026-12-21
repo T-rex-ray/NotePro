@@ -29,21 +29,29 @@ export default function GroupTileCard(p: GroupTileCardProps) {
       data-group-id={p.group.id}
       role="button"
       tabIndex={0}
-      onClick={p.onTap}
+      onClick={(e) => { e.stopPropagation(); p.onTap(); }}
       onTouchStart={(e) => {
         const t = e.touches.item(0);
-        if (p.editMode) p.onStartDrag(t?.clientX, t?.clientY);
-        else p.onStartPress(t?.clientX, t?.clientY);
+        if (p.editMode) {
+          e.stopPropagation();
+          p.onStartDrag(t?.clientX, t?.clientY);
+        } else {
+          p.onStartPress(t?.clientX, t?.clientY);
+        }
       }}
       onTouchMove={() => { if (!p.editMode) p.onCancelPress(); }}
-      onTouchEnd={p.onCancelPress}
-      onTouchCancel={p.onCancelPress}
+      onTouchEnd={() => { if (!p.editMode) p.onCancelPress(); }}
+      onTouchCancel={() => { if (!p.editMode) p.onCancelPress(); }}
       onMouseDown={(e) => {
-        if (p.editMode) p.onStartDrag(e.clientX, e.clientY);
-        else p.onStartPress(e.clientX, e.clientY);
+        if (p.editMode) {
+          e.stopPropagation();
+          p.onStartDrag(e.clientX, e.clientY);
+        } else {
+          p.onStartPress(e.clientX, e.clientY);
+        }
       }}
-      onMouseUp={p.onCancelPress}
-      onMouseLeave={p.onCancelPress}
+      onMouseUp={() => { if (!p.editMode) p.onCancelPress(); }}
+      onMouseLeave={() => { if (!p.editMode) p.onCancelPress(); }}
       onContextMenu={(e) => e.preventDefault()}
       style={dragStyle}
       className={`relative flex min-h-[124px] cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left ${
@@ -96,3 +104,4 @@ export default function GroupTileCard(p: GroupTileCardProps) {
     </div>
   );
 }
+

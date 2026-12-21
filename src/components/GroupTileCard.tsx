@@ -1,0 +1,92 @@
+import { Pencil, X } from 'lucide-react';
+import { type GroupMeta } from '../lib/groups';
+import GroupIcon from './GroupIcon';
+interface GroupTileCardProps {
+  group: GroupMeta;
+  allGroups: GroupMeta[];
+  countText: string;
+  editMode: boolean;
+  isDragging: boolean;
+  onTap: () => void;
+  onStartPress: () => void;
+  onCancelPress: () => void;
+  onStartDrag: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+export default function GroupTileCard(p: GroupTileCardProps) {
+  const canDelete = p.group.id !== 'other';
+  return (
+    <div
+      data-group-id={p.group.id}
+      role="button"
+      tabIndex={0}
+      onClick={p.onTap}
+      onTouchStart={() => {
+        if (p.editMode) p.onStartDrag();
+        else p.onStartPress();
+      }}
+      onTouchMove={() => {
+        if (!p.editMode) p.onCancelPress();
+      }}
+      onTouchEnd={p.onCancelPress}
+      onTouchCancel={p.onCancelPress}
+      onMouseDown={() => {
+        if (p.editMode) p.onStartDrag();
+        else p.onStartPress();
+      }}
+      onMouseUp={p.onCancelPress}
+      onMouseLeave={p.onCancelPress}
+      onContextMenu={(e) => e.preventDefault()}
+      style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
+      className={`relative flex min-h-[124px] cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition-all duration-150 ${
+        p.isDragging
+          ? 'z-20 scale-105 border-teal-500 bg-white/95 shadow-xl dark:border-teal-400 dark:bg-slate-800/95'
+          : p.editMode
+          ? 'border-dashed border-teal-400/80 bg-white/75 shadow-md dark:border-teal-500/60 dark:bg-slate-900/75'
+          : 'border-teal-300/55 bg-white/60 shadow-[0_4px_16px_rgba(13,148,136,0.12),inset_0_1.5px_2px_rgba(255,255,255,0.85)] active:scale-[0.97] dark:border-teal-700/45 dark:bg-slate-900/60 dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-teal-300/50 bg-teal-100/70 text-teal-800 dark:border-teal-600/40 dark:bg-teal-950/80 dark:text-teal-300">
+          <GroupIcon group={p.group.id} groups={p.allGroups} size={22} />
+        </div>
+        {p.editMode && canDelete && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); p.onDelete(); }}
+            onTouchStart={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            aria-label="Удалить группу"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-red-500/90 text-white shadow-sm transition active:scale-90"
+          >
+            <X size={15} strokeWidth={2.5} />
+          </button>
+        )}
+      </div>
+      <div className="mt-4 flex items-end justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-base font-bold text-slate-900 dark:text-slate-100">
+            {p.group.label}
+          </div>
+          <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {p.countText}
+          </div>
+        </div>
+        {p.editMode && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); p.onEdit(); }}
+            onTouchStart={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            aria-label="Редактировать группу"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-teal-300/70 bg-teal-100/90 text-teal-800 shadow-xs transition active:scale-90 dark:border-teal-700/60 dark:bg-teal-950 dark:text-teal-200"
+          >
+            <Pencil size={13} strokeWidth={2.2} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+

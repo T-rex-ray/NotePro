@@ -14,6 +14,7 @@ interface NotesListBodyProps {
   selectedIds: string[];
   inGroups: boolean;
   groupsEnabled: boolean;
+  groupsEditMode?: boolean;
   activeGroup: NoteGroup | null;
   searchQuery: string;
   showQuickBar: boolean;
@@ -51,11 +52,11 @@ export default function NotesListBody(p: NotesListBodyProps) {
   return (
     <main
       ref={p.mainRef}
-      onTouchStartCapture={p.onTouchStart}
+      onTouchStart={p.onTouchStart}
       onTouchMove={p.onTouchMove}
       onTouchEnd={p.onTouchEnd}
-      onMouseDownCapture={p.onTouchStart}
-      className="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto pt-1"
+      onMouseDown={p.onTouchStart}
+      className="relative z-10 min-h-0 flex-1 overscroll-none overflow-x-hidden overflow-y-auto pt-1"
     >
       <div
         style={{
@@ -91,6 +92,7 @@ export default function NotesListBody(p: NotesListBodyProps) {
                 notes={p.notes}
                 groups={p.groups}
                 searchQuery={p.searchQuery}
+                editMode={p.groupsEditMode}
                 onSelectGroup={(g) => p.onSelectGroup(g)}
                 onEditGroup={p.onEditGroup}
                 onDeleteGroup={p.onDeleteGroup}
@@ -120,3 +122,5 @@ export default function NotesListBody(p: NotesListBodyProps) {
     </main>
   );
 }
+
+

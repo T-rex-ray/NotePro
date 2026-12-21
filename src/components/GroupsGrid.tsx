@@ -55,7 +55,6 @@ export default function GroupsGrid(p: GroupsGridProps) {
     if (!grid) return;
     const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-group-id]'));
     const nextPos: Record<string, { left: number; top: number }> = {};
-    const moved: HTMLElement[] = [];
 
     cards.forEach((el) => {
       const id = el.dataset.groupId;
@@ -67,25 +66,19 @@ export default function GroupsGrid(p: GroupsGridProps) {
         const dx = prev.left - pos.left;
         const dy = prev.top - pos.top;
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-          el.style.transition = 'none';
-          el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-          moved.push(el);
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate(
+            [
+              { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+              { transform: 'translate3d(0, 0, 0)' },
+            ],
+            { duration: 750, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
         }
       }
     });
 
     prevPosRef.current = nextPos;
-
-    if (moved.length > 0) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          moved.forEach((el) => {
-            el.style.transition = 'transform 850ms cubic-bezier(0.22, 1, 0.36, 1)';
-            el.style.transform = 'translate3d(0, 0, 0)';
-          });
-        });
-      });
-    }
   }, [orderKey, drag.draggingId]);
 
   const counts: Record<string, number> = {};
@@ -115,7 +108,24 @@ export default function GroupsGrid(p: GroupsGridProps) {
   };
 
   const finishDrag = () => {
-    if (drag.draggingId) justDraggedAtRef.current = Date.now();
+    const releasedId = drag.draggingId;
+    if (releasedId) {
+      justDraggedAtRef.current = Date.now();
+      const { x, y } = drag.offset;
+      const el = gridRef.current?.querySelector<HTMLElement>(`[data-group-id="${releasedId}"]`);
+      drag.endDrag();
+      if (el && (Math.abs(x) > 1 || Math.abs(y) > 1)) {
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate(
+          [
+            { transform: `translate3d(${x}px, ${y}px, 0) scale(1.05)` },
+            { transform: 'translate3d(0, 0, 0) scale(1)' },
+          ],
+          { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      }
+      return;
+    }
     drag.endDrag();
   };
 

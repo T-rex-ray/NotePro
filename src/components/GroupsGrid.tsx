@@ -34,7 +34,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
   const allGroups = p.groups ?? getAllGroups();
   const drag = useGroupGridDrag(p.onReorderGroups);
   const gridRef = useRef<HTMLDivElement>(null);
-  const prevRectsRef = useRef<Record<string, DOMRect>>({});
+  const prevPosRef = useRef<Record<string, { left: number; top: number }>>({});
 
   const orderKey = allGroups.map((g) => g.id).join(',');
 
@@ -42,29 +42,28 @@ export default function GroupsGrid(p: GroupsGridProps) {
     const grid = gridRef.current;
     if (!grid) return;
     const cards = grid.querySelectorAll<HTMLElement>('[data-group-id]');
-    const nextRects: Record<string, DOMRect> = {};
+    const nextPos: Record<string, { left: number; top: number }> = {};
 
     cards.forEach((el) => {
       const id = el.dataset.groupId;
       if (!id) return;
-      const rect = el.getBoundingClientRect();
-      nextRects[id] = rect;
-      const prev = prevRectsRef.current[id];
+      const pos = { left: el.offsetLeft, top: el.offsetTop };
+      nextPos[id] = pos;
+      const prev = prevPosRef.current[id];
       if (prev && id !== drag.draggingId) {
-        const dx = prev.left - rect.left;
-        const dy = prev.top - rect.top;
+        const dx = prev.left - pos.left;
+        const dy = prev.top - pos.top;
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
           el.style.transition = 'none';
           el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-          requestAnimationFrame(() => {
-            el.style.transition = 'transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1)';
-            el.style.transform = '';
-          });
+          void el.offsetWidth;
+          el.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transform = '';
         }
       }
     });
 
-    prevRectsRef.current = nextRects;
+    prevPosRef.current = nextPos;
   }, [orderKey, drag.draggingId]);
 
   const setEditing = (next: boolean) => {
@@ -88,6 +87,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!drag.draggingId) return;
+    e.stopPropagation();
     const t = e.touches.item(0);
     if (t) drag.moveDrag(t.clientX, t.clientY);
   };
@@ -97,7 +97,8 @@ export default function GroupsGrid(p: GroupsGridProps) {
     drag.moveDrag(e.clientX, e.clientY);
   };
 
-  const handleTouchEnd = () => {
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (drag.draggingId || drag.editMode) e.stopPropagation();
     drag.endDrag();
     if (drag.editMode) p.onEditModeChange?.(true);
   };
@@ -105,10 +106,11 @@ export default function GroupsGrid(p: GroupsGridProps) {
   return (
     <div
       onClick={() => { if (drag.editMode) setEditing(false); }}
+      onTouchStartCapture={(e) => { if (drag.editMode) e.stopPropagation(); }}
       onTouchMove={handleTouchMove}
       onMouseMove={handleMouseMove}
       onTouchEnd={handleTouchEnd}
-      onMouseUp={handleTouchEnd}
+      onMouseUp={() => { drag.endDrag(); if (drag.editMode) p.onEditModeChange?.(true); }}
       className={`pt-2 ${drag.editMode ? 'touch-none' : ''}`}
     >
       <div className="mb-2.5 flex min-h-[28px] items-center justify-between px-1">
@@ -139,7 +141,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         <div
           ref={gridRef}
           onClick={(e) => e.stopPropagation()}
-          className="grid grid-cols-2 gap-3"
+          className="relative grid grid-cols-2 gap-3"
         >
           {visibleGroups.map((g) => (
             <GroupTileCard
@@ -154,7 +156,10 @@ export default function GroupsGrid(p: GroupsGridProps) {
                 if (drag.consumeLongPress() || drag.editMode) return;
                 p.onSelectGroup(g.id);
               }}
-              onStartPress={(x, y) => drag.startPress(g.id, x, y)}
+              onStartPress={(x, y) => {
+                drag.startPress(g.id, x, y);
+                window.setTimeout(() => p.onEditModeChange?.(true), 430);
+              }}
               onCancelPress={drag.clearTimer}
               onStartDrag={(x, y) => drag.startDrag(g.id, x, y)}
               onEdit={() => p.onEditGroup?.(g)}

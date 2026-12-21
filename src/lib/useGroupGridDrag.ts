@@ -12,7 +12,7 @@ export function useGroupGridDrag(
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const originRectRef = useRef<{ left: number; top: number } | null>(null);
+  const baseShiftRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const lastSwappedIdRef = useRef<string | null>(null);
   const swapLockRef = useRef(0);
   const timerRef = useRef<number | null>(null);
@@ -26,13 +26,9 @@ export function useGroupGridDrag(
   const beginDrag = (id: string, x?: number, y?: number) => {
     setDraggingId(id);
     setOffset({ x: 0, y: 0 });
+    baseShiftRef.current = { x: 0, y: 0 };
     lastSwappedIdRef.current = null;
     touchStartRef.current = typeof x === 'number' && typeof y === 'number' ? { x, y } : null;
-    const el = document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
-    if (el) {
-      const r = el.getBoundingClientRect();
-      originRectRef.current = { left: r.left, top: r.top };
-    }
   };
   const startPress = (id: string, x?: number, y?: number) => {
     longFiredRef.current = false;
@@ -53,21 +49,13 @@ export function useGroupGridDrag(
     if (!draggingId) return;
     if (!touchStartRef.current) touchStartRef.current = { x, y };
     const draggedEl = document.querySelector<HTMLElement>(`[data-group-id="${draggingId}"]`);
-    let shiftX = 0;
-    let shiftY = 0;
-    if (draggedEl && originRectRef.current) {
-      const parent = draggedEl.offsetParent as HTMLElement | null;
-      const pRect = parent ? parent.getBoundingClientRect() : { left: 0, top: 0 };
-      shiftX = originRectRef.current.left - (pRect.left + draggedEl.offsetLeft);
-      shiftY = originRectRef.current.top - (pRect.top + draggedEl.offsetTop);
-    }
-    setOffset({
-      x: x - touchStartRef.current.x + shiftX,
-      y: y - touchStartRef.current.y + shiftY,
-    });
+    const nextX = x - touchStartRef.current.x + baseShiftRef.current.x;
+    const nextY = y - touchStartRef.current.y + baseShiftRef.current.y;
+    setOffset({ x: nextX, y: nextY });
     if (!onReorder || !draggedEl || Date.now() - swapLockRef.current < 450) return;
     const draggedRect = draggedEl.getBoundingClientRect();
     const cards = document.querySelectorAll<HTMLElement>('[data-group-id]');
+    let bestCard: HTMLElement | null = null;
     let bestId: string | null = null;
     let bestRatio = 0.5;
     cards.forEach((card) => {
@@ -77,13 +65,25 @@ export function useGroupGridDrag(
       if (ratio > bestRatio) {
         bestRatio = ratio;
         bestId = id;
+        bestCard = card;
       }
     });
-    if (!bestId) {
+    if (!bestId || !bestCard) {
       lastSwappedIdRef.current = null;
       return;
     }
     if (bestId !== lastSwappedIdRef.current) {
+      const targetEl = bestCard as HTMLElement;
+      const dx = draggedEl.offsetLeft - targetEl.offsetLeft;
+      const dy = draggedEl.offsetTop - targetEl.offsetTop;
+      baseShiftRef.current = {
+        x: baseShiftRef.current.x + dx,
+        y: baseShiftRef.current.y + dy,
+      };
+      setOffset({
+        x: x - touchStartRef.current.x + baseShiftRef.current.x,
+        y: y - touchStartRef.current.y + baseShiftRef.current.y,
+      });
       lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
       if (navigator.vibrate) navigator.vibrate(12);
@@ -95,7 +95,7 @@ export function useGroupGridDrag(
     setDraggingId(null);
     setOffset({ x: 0, y: 0 });
     touchStartRef.current = null;
-    originRectRef.current = null;
+    baseShiftRef.current = { x: 0, y: 0 };
     lastSwappedIdRef.current = null;
   };
   const consumeLongPress = () => {

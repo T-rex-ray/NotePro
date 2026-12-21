@@ -53,8 +53,9 @@ export default function GroupsGrid(p: GroupsGridProps) {
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
-    const cards = grid.querySelectorAll<HTMLElement>('[data-group-id]');
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-group-id]'));
     const nextPos: Record<string, { left: number; top: number }> = {};
+    const moved: HTMLElement[] = [];
 
     cards.forEach((el) => {
       const id = el.dataset.groupId;
@@ -68,14 +69,23 @@ export default function GroupsGrid(p: GroupsGridProps) {
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
           el.style.transition = 'none';
           el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-          void el.offsetWidth;
-          el.style.transition = 'transform 1400ms cubic-bezier(0.22, 1, 0.36, 1)';
-          el.style.transform = '';
+          moved.push(el);
         }
       }
     });
 
     prevPosRef.current = nextPos;
+
+    if (moved.length > 0) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          moved.forEach((el) => {
+            el.style.transition = 'transform 850ms cubic-bezier(0.22, 1, 0.36, 1)';
+            el.style.transform = 'translate3d(0, 0, 0)';
+          });
+        });
+      });
+    }
   }, [orderKey, drag.draggingId]);
 
   const counts: Record<string, number> = {};
@@ -181,5 +191,3 @@ export default function GroupsGrid(p: GroupsGridProps) {
     </div>
   );
 }
-
-

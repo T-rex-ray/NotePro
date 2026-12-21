@@ -42,7 +42,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
   allGroups.forEach((g) => {
     counts[g.id] = 0;
   });
-  notes.forEach((n) => {
+  p.notes.forEach((n) => {
     const id = resolveGroup(n.group, allGroups);
     counts[id] = (counts[id] ?? 0) + 1;
   });

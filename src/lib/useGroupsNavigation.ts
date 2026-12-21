@@ -117,17 +117,20 @@ export function useGroupsNavigation() {
     []
   );
 
-  const deleteGroup = useCallback((id: string) => {
-    if (id === 'other') return;
-    setAllGroups((prev) => prev.filter((g) => g.id !== id));
-    setNav((prev) =>
-      prev.activeGroup === id ? { ...prev, activeGroup: null } : prev
-    );
-  }, []);
-
   const reorderGroups = useCallback((fromId: string, toId: string) => {
     if (fromId === toId) return;
     setAllGroups((prev) => {
+      const fromIdx = prev.findIndex((g) => g.id === fromId);
+      const toIdx = prev.findIndex((g) => g.id === toId);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const next = [...prev];
+      const temp = next[fromIdx];
+      next[fromIdx] = next[toIdx];
+      next[toIdx] = temp;
+      return next;
+    });
+  }, []);
+
       const fromIdx = prev.findIndex((g) => g.id === fromId);
       const toIdx = prev.findIndex((g) => g.id === toId);
       if (fromIdx === -1 || toIdx === -1) return prev;

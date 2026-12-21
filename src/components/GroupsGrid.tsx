@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import {
   getAllGroups,
@@ -14,6 +14,7 @@ interface GroupsGridProps {
   notes: Note[];
   groups?: GroupMeta[];
   searchQuery?: string;
+  editMode?: boolean;
   onSelectGroup: (group: NoteGroup) => void;
   onEditGroup?: (group: GroupMeta) => void;
   onDeleteGroup?: (id: string) => void;
@@ -37,6 +38,16 @@ export default function GroupsGrid(p: GroupsGridProps) {
   const prevPosRef = useRef<Record<string, { left: number; top: number }>>({});
   const justDraggedAtRef = useRef(0);
 
+  useEffect(() => {
+    p.onEditModeChange?.(drag.editMode);
+  }, [drag.editMode]);
+
+  useEffect(() => {
+    if (p.editMode === false && drag.editMode) {
+      drag.setEditMode(false);
+    }
+  }, [p.editMode]);
+
   const orderKey = allGroups.map((g) => g.id).join(',');
 
   useLayoutEffect(() => {
@@ -58,7 +69,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
           el.style.transition = 'none';
           el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
           void el.offsetWidth;
-          el.style.transition = 'transform 950ms cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transition = 'transform 1400ms cubic-bezier(0.22, 1, 0.36, 1)';
           el.style.transform = '';
         }
       }
@@ -66,11 +77,6 @@ export default function GroupsGrid(p: GroupsGridProps) {
 
     prevPosRef.current = nextPos;
   }, [orderKey, drag.draggingId]);
-
-  const setEditing = (next: boolean) => {
-    drag.setEditMode(next);
-    p.onEditModeChange?.(next);
-  };
 
   const counts: Record<string, number> = {};
   allGroups.forEach((g) => {
@@ -101,17 +107,16 @@ export default function GroupsGrid(p: GroupsGridProps) {
   const finishDrag = () => {
     if (drag.draggingId) justDraggedAtRef.current = Date.now();
     drag.endDrag();
-    if (drag.editMode) p.onEditModeChange?.(true);
   };
 
   return (
     <div
       onClick={() => {
         if (!drag.editMode) return;
-        if (Date.now() - justDraggedAtRef.current < 350) return;
-        setEditing(false);
+        if (Date.now() - justDraggedAtRef.current < 400) return;
+        drag.setEditMode(false);
       }}
-      onTouchStartCapture={(e) => { if (drag.editMode) e.stopPropagation(); }}
+      onTouchStart={(e) => { if (drag.editMode) e.stopPropagation(); }}
       onTouchMove={handleTouchMove}
       onMouseMove={handleMouseMove}
       onTouchEnd={(e) => {
@@ -128,7 +133,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         {drag.editMode ? (
           <button
             type="button"
-            onClick={(e) => { e.stopPropagation(); setEditing(false); }}
+            onClick={(e) => { e.stopPropagation(); drag.setEditMode(false); }}
             className="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-3 py-1 text-xs font-semibold text-white shadow-xs transition active:scale-95"
           >
             <Check size={14} strokeWidth={2.5} />
@@ -164,10 +169,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
                 if (drag.consumeLongPress() || drag.editMode) return;
                 p.onSelectGroup(g.id);
               }}
-              onStartPress={(x, y) => {
-                drag.startPress(g.id, x, y);
-                window.setTimeout(() => p.onEditModeChange?.(true), 430);
-              }}
+              onStartPress={(x, y) => drag.startPress(g.id, x, y)}
               onCancelPress={drag.clearTimer}
               onStartDrag={(x, y) => drag.startDrag(g.id, x, y)}
               onEdit={() => p.onEditGroup?.(g)}
@@ -179,4 +181,5 @@ export default function GroupsGrid(p: GroupsGridProps) {
     </div>
   );
 }
+
 

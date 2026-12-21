@@ -33,9 +33,7 @@ export function loadAllGroups(): GroupMeta[] {
     const legacy = localStorage.getItem(LEGACY_CUSTOM_KEY);
     if (legacy) {
       const parsed = JSON.parse(legacy);
-      if (Array.isArray(parsed)) {
-        return [...DEFAULT_GROUPS, ...parsed];
-      }
+      if (Array.isArray(parsed)) return [...DEFAULT_GROUPS, ...parsed];
     }
   } catch {}
   return [...DEFAULT_GROUPS];
@@ -45,6 +43,8 @@ export function saveAllGroups(groups: GroupMeta[]): void {
     localStorage.setItem(GROUPS_LIST_KEY, JSON.stringify(groups));
   } catch {}
 }
+export const loadCustomGroups = loadAllGroups;
+export const saveCustomGroups = saveAllGroups;
 export function getAllGroups(groups: GroupMeta[] = loadAllGroups()): GroupMeta[] {
   return groups;
 }

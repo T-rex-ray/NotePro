@@ -35,7 +35,7 @@ export default function BottomNavBar({
         style={{ WebkitBackdropFilter: 'blur(10px)', backdropFilter: 'blur(10px)' }}
         className="flex w-full max-w-md items-center justify-around rounded-2xl border border-white/80 bg-white/85 px-2 py-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.1)] dark:border-white/15 dark:bg-slate-900/85 dark:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
       >
-        <Nav3DItem label="Заметки" active={activeTab === 'notes'} onClick={() => select('notes')}>
+        <Nav3DItem label="Заметки" active={!inGroups && activeTab === 'notes'} onClick={() => select('notes')}>
           <FileText size={19} strokeWidth={2.2} />
         </Nav3DItem>
         <Nav3DItem label="Календарь" active={activeTab === 'calendar'} onClick={() => select('calendar')}>

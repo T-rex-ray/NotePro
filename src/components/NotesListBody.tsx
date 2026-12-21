@@ -27,6 +27,9 @@ interface NotesListBodyProps {
   onTouchEnd: (e: React.TouchEvent) => void;
   onSelectGroup: (g: NoteGroup | null) => void;
   onEditGroup?: (g: GroupMeta) => void;
+  onDeleteGroup?: (id: string) => void;
+  onReorderGroups?: (fromId: string, toId: string) => void;
+  onGroupsEditModeChange?: (editing: boolean) => void;
   onCardOpen: (id: string) => void;
   onCardLongPress: (id: string) => void;
   onPressGroup: (note: Note) => void;
@@ -90,6 +93,9 @@ export default function NotesListBody(p: NotesListBodyProps) {
                 searchQuery={p.searchQuery}
                 onSelectGroup={(g) => p.onSelectGroup(g)}
                 onEditGroup={p.onEditGroup}
+                onDeleteGroup={p.onDeleteGroup}
+                onReorderGroups={p.onReorderGroups}
+                onEditModeChange={p.onGroupsEditModeChange}
               />
             )}
           </section>

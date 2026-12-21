@@ -35,6 +35,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
   const drag = useGroupGridDrag(p.onReorderGroups);
   const gridRef = useRef<HTMLDivElement>(null);
   const prevPosRef = useRef<Record<string, { left: number; top: number }>>({});
+  const justDraggedAtRef = useRef(0);
 
   const orderKey = allGroups.map((g) => g.id).join(',');
 
@@ -57,7 +58,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
           el.style.transition = 'none';
           el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
           void el.offsetWidth;
-          el.style.transition = 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transition = 'transform 950ms cubic-bezier(0.22, 1, 0.36, 1)';
           el.style.transform = '';
         }
       }
@@ -97,21 +98,28 @@ export default function GroupsGrid(p: GroupsGridProps) {
     drag.moveDrag(e.clientX, e.clientY);
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (drag.draggingId || drag.editMode) e.stopPropagation();
+  const finishDrag = () => {
+    if (drag.draggingId) justDraggedAtRef.current = Date.now();
     drag.endDrag();
     if (drag.editMode) p.onEditModeChange?.(true);
   };
 
   return (
     <div
-      onClick={() => { if (drag.editMode) setEditing(false); }}
+      onClick={() => {
+        if (!drag.editMode) return;
+        if (Date.now() - justDraggedAtRef.current < 350) return;
+        setEditing(false);
+      }}
       onTouchStartCapture={(e) => { if (drag.editMode) e.stopPropagation(); }}
       onTouchMove={handleTouchMove}
       onMouseMove={handleMouseMove}
-      onTouchEnd={handleTouchEnd}
-      onMouseUp={() => { drag.endDrag(); if (drag.editMode) p.onEditModeChange?.(true); }}
-      className={`pt-2 ${drag.editMode ? 'touch-none' : ''}`}
+      onTouchEnd={(e) => {
+        if (drag.draggingId || drag.editMode) e.stopPropagation();
+        finishDrag();
+      }}
+      onMouseUp={finishDrag}
+      className={`min-h-[70vh] pt-2 ${drag.editMode ? 'touch-none' : ''}`}
     >
       <div className="mb-2.5 flex min-h-[28px] items-center justify-between px-1">
         <span className="text-xs font-semibold uppercase tracking-wider text-teal-900/60 dark:text-teal-300/60">
@@ -171,3 +179,4 @@ export default function GroupsGrid(p: GroupsGridProps) {
     </div>
   );
 }
+

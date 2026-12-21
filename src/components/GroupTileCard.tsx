@@ -7,44 +7,51 @@ interface GroupTileCardProps {
   countText: string;
   editMode: boolean;
   isDragging: boolean;
+  dragOffset: { x: number; y: number };
   onTap: () => void;
-  onStartPress: () => void;
+  onStartPress: (x?: number, y?: number) => void;
   onCancelPress: () => void;
-  onStartDrag: () => void;
+  onStartDrag: (x?: number, y?: number) => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 export default function GroupTileCard(p: GroupTileCardProps) {
   const canDelete = p.group.id !== 'other';
+  const dragStyle = p.isDragging
+    ? {
+        WebkitBackdropFilter: 'blur(8px)',
+        backdropFilter: 'blur(8px)',
+        transform: `translate3d(${p.dragOffset.x}px, ${p.dragOffset.y}px, 0) scale(1.05)`,
+      }
+    : { WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' };
   return (
     <div
       data-group-id={p.group.id}
       role="button"
       tabIndex={0}
       onClick={p.onTap}
-      onTouchStart={() => {
-        if (p.editMode) p.onStartDrag();
-        else p.onStartPress();
+      onTouchStart={(e) => {
+        const t = e.touches.item(0);
+        if (p.editMode) p.onStartDrag(t?.clientX, t?.clientY);
+        else p.onStartPress(t?.clientX, t?.clientY);
       }}
-      onTouchMove={() => {
-        if (!p.editMode) p.onCancelPress();
-      }}
+      onTouchMove={() => { if (!p.editMode) p.onCancelPress(); }}
       onTouchEnd={p.onCancelPress}
       onTouchCancel={p.onCancelPress}
-      onMouseDown={() => {
-        if (p.editMode) p.onStartDrag();
-        else p.onStartPress();
+      onMouseDown={(e) => {
+        if (p.editMode) p.onStartDrag(e.clientX, e.clientY);
+        else p.onStartPress(e.clientX, e.clientY);
       }}
       onMouseUp={p.onCancelPress}
       onMouseLeave={p.onCancelPress}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
-      className={`relative flex min-h-[124px] cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition-all duration-150 ${
+      style={dragStyle}
+      className={`relative flex min-h-[124px] cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left ${
         p.isDragging
-          ? 'z-20 scale-105 border-teal-500 bg-white/95 shadow-xl dark:border-teal-400 dark:bg-slate-800/95'
+          ? 'pointer-events-none z-30 border-teal-500 bg-white/95 shadow-2xl dark:border-teal-400 dark:bg-slate-800/95'
           : p.editMode
-          ? 'border-dashed border-teal-400/80 bg-white/75 shadow-md dark:border-teal-500/60 dark:bg-slate-900/75'
-          : 'border-teal-300/55 bg-white/60 shadow-[0_4px_16px_rgba(13,148,136,0.12),inset_0_1.5px_2px_rgba(255,255,255,0.85)] active:scale-[0.97] dark:border-teal-700/45 dark:bg-slate-900/60 dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]'
+          ? 'border-dashed border-teal-400/80 bg-white/75 shadow-md transition-colors duration-150 dark:border-teal-500/60 dark:bg-slate-900/75'
+          : 'border-teal-300/55 bg-white/60 shadow-[0_4px_16px_rgba(13,148,136,0.12),inset_0_1.5px_2px_rgba(255,255,255,0.85)] transition-transform duration-150 active:scale-[0.97] dark:border-teal-700/45 dark:bg-slate-900/60 dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -89,4 +96,3 @@ export default function GroupTileCard(p: GroupTileCardProps) {
     </div>
   );
 }
-

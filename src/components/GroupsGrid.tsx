@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import {
   getAllGroups,
@@ -32,6 +33,39 @@ function countLabel(count: number): string {
 export default function GroupsGrid(p: GroupsGridProps) {
   const allGroups = p.groups ?? getAllGroups();
   const drag = useGroupGridDrag(p.onReorderGroups);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const prevRectsRef = useRef<Record<string, DOMRect>>({});
+
+  const orderKey = allGroups.map((g) => g.id).join(',');
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const cards = grid.querySelectorAll<HTMLElement>('[data-group-id]');
+    const nextRects: Record<string, DOMRect> = {};
+
+    cards.forEach((el) => {
+      const id = el.dataset.groupId;
+      if (!id) return;
+      const rect = el.getBoundingClientRect();
+      nextRects[id] = rect;
+      const prev = prevRectsRef.current[id];
+      if (prev && id !== drag.draggingId) {
+        const dx = prev.left - rect.left;
+        const dy = prev.top - rect.top;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          el.style.transition = 'none';
+          el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          requestAnimationFrame(() => {
+            el.style.transition = 'transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1)';
+            el.style.transform = '';
+          });
+        }
+      }
+    });
+
+    prevRectsRef.current = nextRects;
+  }, [orderKey, drag.draggingId]);
 
   const setEditing = (next: boolean) => {
     drag.setEditMode(next);
@@ -103,6 +137,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         </div>
       ) : (
         <div
+          ref={gridRef}
           onClick={(e) => e.stopPropagation()}
           className="grid grid-cols-2 gap-3"
         >
@@ -114,13 +149,14 @@ export default function GroupsGrid(p: GroupsGridProps) {
               countText={countLabel(counts[g.id] ?? 0)}
               editMode={drag.editMode}
               isDragging={drag.draggingId === g.id}
+              dragOffset={drag.draggingId === g.id ? drag.offset : { x: 0, y: 0 }}
               onTap={() => {
                 if (drag.consumeLongPress() || drag.editMode) return;
                 p.onSelectGroup(g.id);
               }}
-              onStartPress={() => drag.startPress(g.id)}
+              onStartPress={(x, y) => drag.startPress(g.id, x, y)}
               onCancelPress={drag.clearTimer}
-              onStartDrag={() => drag.startDrag(g.id)}
+              onStartDrag={(x, y) => drag.startDrag(g.id, x, y)}
               onEdit={() => p.onEditGroup?.(g)}
               onDelete={() => p.onDeleteGroup?.(g.id)}
             />

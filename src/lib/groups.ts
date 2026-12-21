@@ -13,14 +13,13 @@ export const DEFAULT_GROUPS: GroupMeta[] = [
 ];
 export const NOTE_GROUPS = DEFAULT_GROUPS;
 const GROUPS_LIST_KEY = 'mynotepro_groups_list_v2';
-const LEGACY_CUSTOM_KEY = 'mynotepro_custom_groups_v1';
 export function loadAllGroups(): GroupMeta[] {
   try {
     const raw = localStorage.getItem(GROUPS_LIST_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed
+        const clean = parsed
           .filter((g) => g && typeof g.id === 'string' && typeof g.label === 'string')
           .map((g) => ({
             id: g.id,
@@ -28,12 +27,8 @@ export function loadAllGroups(): GroupMeta[] {
             image: typeof g.image === 'string' ? g.image : undefined,
             custom: g.id !== 'other',
           }));
+        if (clean.length > 0) return clean;
       }
-    }
-    const legacy = localStorage.getItem(LEGACY_CUSTOM_KEY);
-    if (legacy) {
-      const parsed = JSON.parse(legacy);
-      if (Array.isArray(parsed)) return [...DEFAULT_GROUPS, ...parsed];
     }
   } catch {}
   return [...DEFAULT_GROUPS];
@@ -45,18 +40,20 @@ export function saveAllGroups(groups: GroupMeta[]): void {
 }
 export const loadCustomGroups = loadAllGroups;
 export const saveCustomGroups = saveAllGroups;
-export function getAllGroups(groups: GroupMeta[] = loadAllGroups()): GroupMeta[] {
-  return groups;
+export function getAllGroups(groups?: GroupMeta[]): GroupMeta[] {
+  return Array.isArray(groups) && groups.length > 0 ? groups : loadAllGroups();
 }
-export function resolveGroup(group?: NoteGroup, allGroups: GroupMeta[] = loadAllGroups()): NoteGroup {
-  if (group && allGroups.some((g) => g.id === group)) return group;
-  return allGroups.some((g) => g.id === 'other') ? 'other' : allGroups[0]?.id ?? 'other';
+export function resolveGroup(group?: NoteGroup, allGroups?: GroupMeta[]): NoteGroup {
+  const list = getAllGroups(allGroups);
+  if (group && list.some((g) => g.id === group)) return group;
+  return list.some((g) => g.id === 'other') ? 'other' : list[0]?.id ?? 'other';
 }
-export function findGroupMeta(group?: NoteGroup, allGroups: GroupMeta[] = loadAllGroups()): GroupMeta {
-  const id = resolveGroup(group, allGroups);
-  return allGroups.find((g) => g.id === id) ?? DEFAULT_GROUPS[3];
+export function findGroupMeta(group?: NoteGroup, allGroups?: GroupMeta[]): GroupMeta {
+  const list = getAllGroups(allGroups);
+  const id = resolveGroup(group, list);
+  return list.find((g) => g.id === id) ?? DEFAULT_GROUPS[3];
 }
-export function groupLabel(group?: NoteGroup, allGroups: GroupMeta[] = loadAllGroups()): string {
+export function groupLabel(group?: NoteGroup, allGroups?: GroupMeta[]): string {
   return findGroupMeta(group, allGroups).label;
 }
 export function compressGroupImage(file: File): Promise<string> {

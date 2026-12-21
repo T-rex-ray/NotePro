@@ -1,4 +1,10 @@
 import { useRef, useState } from 'react';
+function overlapRatio(a: DOMRect, b: DOMRect): number {
+  const xOverlap = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+  const yOverlap = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const area = b.width * b.height;
+  return area > 0 ? (xOverlap * yOverlap) / area : 0;
+}
 export function useGroupGridDrag(
   onReorder?: (fromId: string, toId: string) => void
 ) {
@@ -7,6 +13,7 @@ export function useGroupGridDrag(
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const originRectRef = useRef<{ left: number; top: number } | null>(null);
+  const lastSwappedIdRef = useRef<string | null>(null);
   const swapLockRef = useRef(0);
   const timerRef = useRef<number | null>(null);
   const longFiredRef = useRef(false);
@@ -16,18 +23,16 @@ export function useGroupGridDrag(
       timerRef.current = null;
     }
   };
-  const captureOrigin = (id: string) => {
+  const beginDrag = (id: string, x?: number, y?: number) => {
+    setDraggingId(id);
+    setOffset({ x: 0, y: 0 });
+    lastSwappedIdRef.current = null;
+    touchStartRef.current = typeof x === 'number' && typeof y === 'number' ? { x, y } : null;
     const el = document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
     if (el) {
       const r = el.getBoundingClientRect();
       originRectRef.current = { left: r.left, top: r.top };
     }
-  };
-  const beginDrag = (id: string, x?: number, y?: number) => {
-    setDraggingId(id);
-    setOffset({ x: 0, y: 0 });
-    touchStartRef.current = typeof x === 'number' && typeof y === 'number' ? { x, y } : null;
-    captureOrigin(id);
   };
   const startPress = (id: string, x?: number, y?: number) => {
     longFiredRef.current = false;
@@ -53,22 +58,36 @@ export function useGroupGridDrag(
     if (draggedEl && originRectRef.current) {
       const parent = draggedEl.offsetParent as HTMLElement | null;
       const pRect = parent ? parent.getBoundingClientRect() : { left: 0, top: 0 };
-      const baseLeft = pRect.left + draggedEl.offsetLeft;
-      const baseTop = pRect.top + draggedEl.offsetTop;
-      shiftX = originRectRef.current.left - baseLeft;
-      shiftY = originRectRef.current.top - baseTop;
+      shiftX = originRectRef.current.left - (pRect.left + draggedEl.offsetLeft);
+      shiftY = originRectRef.current.top - (pRect.top + draggedEl.offsetTop);
     }
     setOffset({
       x: x - touchStartRef.current.x + shiftX,
       y: y - touchStartRef.current.y + shiftY,
     });
-    if (!onReorder || Date.now() - swapLockRef.current < 220) return;
-    const el = document.elementFromPoint(x, y);
-    const target = el?.closest('[data-group-id]') as HTMLElement | null;
-    const targetId = target?.dataset.groupId;
-    if (targetId && targetId !== draggingId) {
+    if (!onReorder || !draggedEl || Date.now() - swapLockRef.current < 450) return;
+    const draggedRect = draggedEl.getBoundingClientRect();
+    const cards = document.querySelectorAll<HTMLElement>('[data-group-id]');
+    let bestId: string | null = null;
+    let bestRatio = 0.5;
+    cards.forEach((card) => {
+      const id = card.dataset.groupId;
+      if (!id || id === draggingId) return;
+      const ratio = overlapRatio(draggedRect, card.getBoundingClientRect());
+      if (ratio > bestRatio) {
+        bestRatio = ratio;
+        bestId = id;
+      }
+    });
+    if (!bestId) {
+      lastSwappedIdRef.current = null;
+      return;
+    }
+    if (bestId !== lastSwappedIdRef.current) {
+      lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
-      onReorder(draggingId, targetId);
+      if (navigator.vibrate) navigator.vibrate(12);
+      onReorder(draggingId, bestId);
     }
   };
   const endDrag = () => {
@@ -77,6 +96,7 @@ export function useGroupGridDrag(
     setOffset({ x: 0, y: 0 });
     touchStartRef.current = null;
     originRectRef.current = null;
+    lastSwappedIdRef.current = null;
   };
   const consumeLongPress = () => {
     if (longFiredRef.current) { longFiredRef.current = false; return true; }

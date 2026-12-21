@@ -12,53 +12,51 @@ export const DEFAULT_GROUPS: GroupMeta[] = [
   { id: 'other', label: 'Разное' },
 ];
 export const NOTE_GROUPS = DEFAULT_GROUPS;
-const CUSTOM_GROUPS_KEY = 'mynotepro_custom_groups_v1';
-export function loadCustomGroups(): GroupMeta[] {
+const GROUPS_LIST_KEY = 'mynotepro_groups_list_v2';
+const LEGACY_CUSTOM_KEY = 'mynotepro_custom_groups_v1';
+export function loadAllGroups(): GroupMeta[] {
   try {
-    const raw = localStorage.getItem(CUSTOM_GROUPS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((g) => g && typeof g.id === 'string' && typeof g.label === 'string')
-      .map((g) => ({
-        id: g.id,
-        label: g.label.trim() || 'Без названия',
-        image: typeof g.image === 'string' ? g.image : undefined,
-        custom: true,
-      }));
-  } catch {
-    return [];
-  }
+    const raw = localStorage.getItem(GROUPS_LIST_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed
+          .filter((g) => g && typeof g.id === 'string' && typeof g.label === 'string')
+          .map((g) => ({
+            id: g.id,
+            label: g.label.trim() || 'Без названия',
+            image: typeof g.image === 'string' ? g.image : undefined,
+            custom: g.id !== 'other',
+          }));
+      }
+    }
+    const legacy = localStorage.getItem(LEGACY_CUSTOM_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy);
+      if (Array.isArray(parsed)) {
+        return [...DEFAULT_GROUPS, ...parsed];
+      }
+    }
+  } catch {}
+  return [...DEFAULT_GROUPS];
 }
-export function saveCustomGroups(groups: GroupMeta[]): void {
+export function saveAllGroups(groups: GroupMeta[]): void {
   try {
-    localStorage.setItem(CUSTOM_GROUPS_KEY, JSON.stringify(groups));
+    localStorage.setItem(GROUPS_LIST_KEY, JSON.stringify(groups));
   } catch {}
 }
-export function getAllGroups(customGroups: GroupMeta[] = loadCustomGroups()): GroupMeta[] {
-  return [...DEFAULT_GROUPS, ...customGroups];
+export function getAllGroups(groups: GroupMeta[] = loadAllGroups()): GroupMeta[] {
+  return groups;
 }
-export function resolveGroup(
-  group?: NoteGroup,
-  allGroups: GroupMeta[] = getAllGroups()
-): NoteGroup {
-  if (group && allGroups.some((g) => g.id === group)) {
-    return group;
-  }
-  return 'other';
+export function resolveGroup(group?: NoteGroup, allGroups: GroupMeta[] = loadAllGroups()): NoteGroup {
+  if (group && allGroups.some((g) => g.id === group)) return group;
+  return allGroups.some((g) => g.id === 'other') ? 'other' : allGroups[0]?.id ?? 'other';
 }
-export function findGroupMeta(
-  group?: NoteGroup,
-  allGroups: GroupMeta[] = getAllGroups()
-): GroupMeta {
+export function findGroupMeta(group?: NoteGroup, allGroups: GroupMeta[] = loadAllGroups()): GroupMeta {
   const id = resolveGroup(group, allGroups);
   return allGroups.find((g) => g.id === id) ?? DEFAULT_GROUPS[3];
 }
-export function groupLabel(
-  group?: NoteGroup,
-  allGroups: GroupMeta[] = getAllGroups()
-): string {
+export function groupLabel(group?: NoteGroup, allGroups: GroupMeta[] = loadAllGroups()): string {
   return findGroupMeta(group, allGroups).label;
 }
 export function compressGroupImage(file: File): Promise<string> {
@@ -74,14 +72,9 @@ export function compressGroupImage(file: File): Promise<string> {
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas недоступен'));
-          return;
-        }
+        if (!ctx) { reject(new Error('Canvas недоступен')); return; }
         const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
         resolve(canvas.toDataURL('image/webp', 0.82));
       };
       img.src = String(reader.result);

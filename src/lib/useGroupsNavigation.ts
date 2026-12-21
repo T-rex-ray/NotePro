@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  getAllGroups,
-  loadCustomGroups,
-  saveCustomGroups,
+  loadAllGroups,
+  saveAllGroups,
   type GroupMeta,
   type NoteGroup,
 } from './groups';
@@ -36,15 +35,10 @@ function loadNav(prefs: GroupsPrefs): NavState {
 
 export function useGroupsNavigation() {
   const [prefs, setPrefs] = useState<GroupsPrefs>(() => loadGroupsPrefs());
-  const [customGroups, setCustomGroups] = useState<GroupMeta[]>(() =>
-    loadCustomGroups()
+  const [allGroups, setAllGroups] = useState<GroupMeta[]>(() =>
+    loadAllGroups()
   );
   const [nav, setNav] = useState<NavState>(() => loadNav(loadGroupsPrefs()));
-
-  const allGroups = useMemo(
-    () => getAllGroups(customGroups),
-    [customGroups]
-  );
 
   useEffect(() => {
     saveGroupsPrefs(prefs);
@@ -54,8 +48,8 @@ export function useGroupsNavigation() {
   }, [prefs]);
 
   useEffect(() => {
-    saveCustomGroups(customGroups);
-  }, [customGroups]);
+    saveAllGroups(allGroups);
+  }, [allGroups]);
 
   useEffect(() => {
     try {
@@ -104,7 +98,7 @@ export function useGroupsNavigation() {
   const saveGroup = useCallback(
     (data: { id?: string; label: string; image?: string }): NoteGroup => {
       if (data.id) {
-        setCustomGroups((prev) =>
+        setAllGroups((prev) =>
           prev.map((g) =>
             g.id === data.id
               ? { ...g, label: data.label, image: data.image }
@@ -114,7 +108,7 @@ export function useGroupsNavigation() {
         return data.id;
       }
       const newId = `custom_${Date.now().toString(36)}`;
-      setCustomGroups((prev) => [
+      setAllGroups((prev) => [
         ...prev,
         { id: newId, label: data.label, image: data.image, custom: true },
       ]);
@@ -124,10 +118,24 @@ export function useGroupsNavigation() {
   );
 
   const deleteGroup = useCallback((id: string) => {
-    setCustomGroups((prev) => prev.filter((g) => g.id !== id));
+    if (id === 'other') return;
+    setAllGroups((prev) => prev.filter((g) => g.id !== id));
     setNav((prev) =>
       prev.activeGroup === id ? { ...prev, activeGroup: null } : prev
     );
+  }, []);
+
+  const reorderGroups = useCallback((fromId: string, toId: string) => {
+    if (fromId === toId) return;
+    setAllGroups((prev) => {
+      const fromIdx = prev.findIndex((g) => g.id === fromId);
+      const toIdx = prev.findIndex((g) => g.id === toId);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
   }, []);
 
   return {
@@ -141,5 +149,6 @@ export function useGroupsNavigation() {
     backToAll,
     saveGroup,
     deleteGroup,
+    reorderGroups,
   };
 }

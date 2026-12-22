@@ -46,7 +46,7 @@ export default function GroupTileCard(p: GroupTileCardProps) {
       onMouseLeave={() => { if (!p.editMode) p.onCancelPress(); }}
       onContextMenu={(e) => e.preventDefault()}
       style={dragStyle}
-      className={`relative flex min-h-[100px] cursor-pointer select-none flex-col justify-between rounded-2xl border p-3 text-left ${
+      className={`relative flex min-h-[120px] cursor-pointer select-none flex-col justify-between rounded-2xl border px-2.5 pt-3 pb-4 text-left ${
         p.isDragging
           ? 'pointer-events-none z-30 border-teal-400/75 bg-gradient-to-b from-white/85 via-teal-50/50 to-teal-100/55 shadow-[0_14px_28px_rgba(13,148,136,0.28),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-2.5px_4px_rgba(13,148,136,0.18)] dark:border-teal-400/55 dark:from-teal-900/65 dark:to-slate-950/80 dark:shadow-[0_14px_30px_rgba(0,0,0,0.65)]'
           : p.editMode
@@ -73,7 +73,7 @@ export default function GroupTileCard(p: GroupTileCardProps) {
       <div className="relative z-10 flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-teal-300/55 bg-gradient-to-b from-white/70 to-teal-100/50 text-teal-800 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-1.5px_2px_rgba(13,148,136,0.12)] dark:border-teal-600/40 dark:from-teal-900/50 dark:to-teal-950/80 dark:text-teal-300">
         <GroupIcon group={p.group.id} groups={p.allGroups} size={19} />
       </div>
-      <div className="relative z-10 mt-2.5 flex items-end justify-between gap-2">
+      <div className="relative z-10 mt-3 flex items-end justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-bold text-slate-900 drop-shadow-[0_1px_1px_rgba(255,255,255,0.75)] dark:text-slate-100 dark:drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
             {p.group.label}

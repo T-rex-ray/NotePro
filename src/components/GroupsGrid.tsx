@@ -30,7 +30,7 @@ const GRID_CLASS: Record<GroupColumns, string> = {
   4: 'grid-cols-4 gap-2.5 px-0.5',
 };
 const GLASS_BTN =
-  'relative inline-flex shrink-0 items-center gap-1 overflow-hidden rounded-xl border border-teal-400/60 bg-gradient-to-b from-white/75 via-teal-50/40 to-teal-100/50 px-2.5 py-1 text-xs font-semibold text-teal-800 shadow-[0_2px_6px_rgba(13,148,136,0.2),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(13,148,136,0.16)] transition active:scale-90 dark:border-teal-500/45 dark:from-teal-900/55 dark:to-slate-950/75 dark:text-teal-200 dark:shadow-[0_2px_6px_rgba(0,0,0,0.55)]';
+  'relative inline-flex shrink-0 items-center gap-1 overflow-hidden rounded-xl border border-teal-400/60 bg-gradient-to-b from-white/75 via-teal-50/40 to-teal-100/50 px-2 py-0.5 text-[11px] ont-semibold text-teal-800 shadow-[0_2px_6px_rgba(13,148,136,0.2),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(13,148,136,0.16)] transition active:scale-90 dark:border-teal-500/45 dark:from-teal-900/55 dark:to-slate-950/75 dark:text-teal-200 dark:shadow-[0_2px_6px_rgba(0,0,0,0.55)]';
 export default function GroupsGrid(p: GroupsGridProps) {
   const allGroups = p.groups ?? getAllGroups();
   const [cols, setCols] = useState<GroupColumns>(() => loadGroupColumns());

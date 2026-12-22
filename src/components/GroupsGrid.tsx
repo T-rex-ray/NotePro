@@ -146,7 +146,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
       onMouseUp={finishDrag}
       className={`min-h-[70vh] pt-2 ${drag.editMode ? 'touch-none' : ''}`}
     >
-      <div className="mb-2.5 flex min-h-[28px] items-center justify-between px-1">
+      <div className="mb-2.5 flex min-h-[30px] items-center justify-between px-1">
         <span className="text-xs font-semibold uppercase tracking-wider text-teal-900/60 dark:text-teal-300/60">
           {drag.editMode ? 'Перетащите для сортировки' : 'Группы'}
         </span>
@@ -154,10 +154,17 @@ export default function GroupsGrid(p: GroupsGridProps) {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); drag.setEditMode(false); }}
-            className="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-3 py-1 text-xs font-semibold text-white shadow-xs transition active:scale-95"
+            style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
+            className="relative inline-flex items-center gap-1 overflow-hidden rounded-xl border border-teal-400/60 bg-gradient-to-b from-white/75 via-teal-50/40 to-teal-100/50 px-3 py-1 text-xs font-semibold text-teal-800 shadow-[0_2px_6px_rgba(13,148,136,0.2),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(13,148,136,0.16)] transition active:scale-90 dark:border-teal-500/45 dark:from-teal-900/55 dark:to-slate-950/75 dark:text-teal-200 dark:shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
           >
-            <Check size={14} strokeWidth={2.5} />
-            <span>Готово</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-1 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/75 to-transparent dark:from-white/15"
+            />
+            <Check size={14} strokeWidth={2.5} className="relative z-10" />
+            <span className="relative z-10 drop-shadow-[0_1px_1px_rgba(255,255,255,0.75)] dark:drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+              Готово
+            </span>
           </button>
         ) : (
           <span className="text-[11px] text-slate-400 dark:text-slate-500">
@@ -174,7 +181,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         <div
           ref={gridRef}
           onClick={(e) => e.stopPropagation()}
-          className="relative grid grid-cols-2 gap-3"
+          className="relative grid grid-cols-2 gap-3 px-1 pt-1"
         >
           {visibleGroups.map((g) => (
             <GroupTileCard

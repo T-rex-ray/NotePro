@@ -46,7 +46,7 @@ export default function GroupTileCard(p: GroupTileCardProps) {
       onMouseLeave={() => { if (!p.editMode) p.onCancelPress(); }}
       onContextMenu={(e) => e.preventDefault()}
       style={dragStyle}
-      className={`relative flex min-h-[120px] cursor-pointer select-none flex-col justify-between rounded-2xl border px-2.5 pt-3 pb-4 text-left ${
+      className={`relative flex min-h-[136px] cursor-pointer select-none flex-col justify-between rounded-2xl border px-2.5 pt-3 pb-4 text-left ${
         p.isDragging
           ? 'pointer-events-none z-30 border-teal-400/75 bg-gradient-to-b from-white/85 via-teal-50/50 to-teal-100/55 shadow-[0_14px_28px_rgba(13,148,136,0.28),inset_0_2px_3px_rgba(255,255,255,0.95),inset_0_-2.5px_4px_rgba(13,148,136,0.18)] dark:border-teal-400/55 dark:from-teal-900/65 dark:to-slate-950/80 dark:shadow-[0_14px_30px_rgba(0,0,0,0.65)]'
           : p.editMode

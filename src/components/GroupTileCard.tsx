@@ -21,8 +21,10 @@ export default function GroupTileCard(p: GroupTileCardProps) {
   const canDelete = p.group.id !== 'other';
   const cols = p.columns ?? 2;
   const num = p.count ?? parseInt(p.countText ?? '0', 10) ?? 0;
-  const iconBox = cols === 2 ? 'h-14 w-14' : cols === 3 ? 'h-11 w-11' : 'h-9 w-9';
-  const iconSize = cols === 2 ? 28 : cols === 3 ? 22 : 18;
+  const iconBox = cols === 2 ? 'h-14 w-14' : cols === 3 ? 'h-10 w-10' : 'h-8 w-8';
+  const iconSize = cols === 2 ? 28 : cols === 3 ? 20 : 16;
+  const cornerSize = cols === 2 ? 'h-7 w-7' : cols === 3 ? 'h-6 w-6' : 'h-5 w-5';
+  const cornerIcon = cols === 2 ? 13 : cols === 3 ? 11 : 9;
   const dragStyle = p.isDragging
     ? { transform: `translate3d(${p.dragOffset.x}px, ${p.dragOffset.y}px, 0) scale(1.05)` }
     : undefined;
@@ -69,7 +71,7 @@ export default function GroupTileCard(p: GroupTileCardProps) {
         <span
           aria-label={`Заметок: ${num}`}
           className={`absolute bottom-0 left-0 z-10 flex items-center justify-center rounded-tr-xl rounded-bl-2xl border-t border-r border-teal-300/70 bg-gradient-to-tr from-teal-200/90 via-teal-100/90 to-white/95 font-bold text-teal-900 shadow-[2px_-2px_6px_rgba(13,148,136,0.18),inset_-1px_1px_1.5px_rgba(255,255,255,0.95)] dark:border-teal-600/50 dark:from-teal-950/95 dark:to-teal-800/80 dark:text-teal-200 ${
-            cols === 4 ? 'h-5 min-w-[20px] px-1 text-[9px]' : 'h-6 min-w-[24px] px-1.5 text-[11px]'
+            cols === 4 ? 'h-5 min-w-[18px] px-1 text-[9px]' : cols === 3 ? 'h-5.5 min-w-[20px] px-1 text-[10px]' : 'h-6 min-w-[24px] px-1.5 text-[11px]'
           }`}
         >
           {num}
@@ -81,9 +83,9 @@ export default function GroupTileCard(p: GroupTileCardProps) {
             onTouchStart={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             aria-label="Удалить группу"
-            className="absolute -top-2 -right-2 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-white/85 bg-gradient-to-b from-red-400 to-red-600 text-white shadow-[0_3px_8px_rgba(220,38,38,0.45),inset_0_1px_1.5px_rgba(255,255,255,0.65)] transition active:scale-90 dark:border-red-300/50"
+            className={`absolute top-0 right-0 z-20 flex items-center justify-center rounded-tr-2xl rounded-bl-xl border-b border-l border-red-300/80 bg-gradient-to-bl from-red-400 via-red-500 to-red-600 text-white shadow-[-2px_2px_6px_rgba(220,38,38,0.32),inset_1px_-1px_1.5px_rgba(255,255,255,0.55)] transition active:scale-90 dark:border-red-400/50 ${cornerSize}`}
           >
-            <X size={13} strokeWidth={2.8} />
+            <X size={cornerIcon} strokeWidth={2.8} />
           </button>
         )}
         {p.editMode && (
@@ -93,13 +95,13 @@ export default function GroupTileCard(p: GroupTileCardProps) {
             onTouchStart={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             aria-label="Редактировать группу"
-            className="absolute right-1.5 bottom-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-lg border border-teal-300/60 bg-gradient-to-b from-white/80 to-teal-100/65 text-teal-800 shadow-[0_2px_5px_rgba(13,148,136,0.18),inset_0_1px_1.5px_rgba(255,255,255,0.9)] transition active:scale-90 dark:border-teal-600/45 dark:from-teal-900/65 dark:to-slate-950/85 dark:text-teal-200"
+            className={`absolute right-0 bottom-0 z-20 flex items-center justify-center rounded-tl-xl rounded-br-2xl border-t border-l border-teal-300/75 bg-gradient-to-tl from-teal-200/90 via-teal-100/90 to-white/95 text-teal-900 shadow-[-2px_-2px_6px_rgba(13,148,136,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.95)] transition active:scale-90 dark:border-teal-600/50 dark:from-teal-950/95 dark:to-teal-800/80 dark:text-teal-200 ${cornerSize}`}
           >
-            <Pencil size={11} strokeWidth={2.3} />
+            <Pencil size={cornerIcon} strokeWidth={2.4} />
           </button>
         )}
       </div>
-      <div className={`mt-1.5 w-full truncate px-0.5 text-center font-semibold text-slate-800 dark:text-slate-100 ${cols === 4 ? 'text-[11px]' : 'text-xs'}`}>
+      <div className={`mt-1.5 w-full truncate px-0.5 text-center font-semibold text-slate-800 dark:text-slate-100 ${cols === 4 ? 'text-[10px]' : 'text-xs'}`}>
         {p.group.label}
       </div>
     </div>

@@ -1,4 +1,5 @@
 export type NoteGroup = string;
+export type GroupColumns = 2 | 3 | 4;
 export interface GroupMeta {
   id: NoteGroup;
   label: string;
@@ -13,6 +14,19 @@ export const DEFAULT_GROUPS: GroupMeta[] = [
 ];
 export const NOTE_GROUPS = DEFAULT_GROUPS;
 const GROUPS_LIST_KEY = 'mynotepro_groups_list_v2';
+const GROUPS_COLS_KEY = 'mynotepro_groups_cols_v1';
+export function loadGroupColumns(): GroupColumns {
+  try {
+    const v = Number(localStorage.getItem(GROUPS_COLS_KEY));
+    if (v === 2 || v === 3 || v === 4) return v;
+  } catch {}
+  return 2;
+}
+export function saveGroupColumns(cols: GroupColumns): void {
+  try {
+    localStorage.setItem(GROUPS_COLS_KEY, String(cols));
+  } catch {}
+}
 export function loadAllGroups(): GroupMeta[] {
   try {
     const raw = localStorage.getItem(GROUPS_LIST_KEY);

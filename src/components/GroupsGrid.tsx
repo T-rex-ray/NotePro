@@ -144,10 +144,10 @@ export default function GroupsGrid(p: GroupsGridProps) {
         finishDrag();
       }}
       onMouseUp={finishDrag}
-      className={`min-h-[70vh] pt-2 ${drag.editMode ? 'touch-none' : ''}`}
+      className={`min-h-[70vh] pt-0.5 ${drag.editMode ? 'touch-none' : ''}`}
     >
-      <div className="mb-2.5 flex min-h-[30px] items-center justify-between px-1">
-        <span className="text-xs font-semibold uppercase tracking-wider text-teal-900/60 dark:text-teal-300/60">
+      <div className="mb-1 flex min-h-[22px] items-center justify-between px-1">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-teal-900/60 dark:text-teal-300/60">
           {drag.editMode ? 'Перетащите для сортировки' : 'Группы'}
         </span>
         {drag.editMode ? (
@@ -155,7 +155,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
             type="button"
             onClick={(e) => { e.stopPropagation(); drag.setEditMode(false); }}
             style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }}
-            className="relative inline-flex items-center gap-1 overflow-hidden rounded-xl border border-teal-400/60 bg-gradient-to-b from-white/75 via-teal-50/40 to-teal-100/50 px-3 py-1 text-xs font-semibold text-teal-800 shadow-[0_2px_6px_rgba(13,148,136,0.2),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(13,148,136,0.16)] transition active:scale-90 dark:border-teal-500/45 dark:from-teal-900/55 dark:to-slate-950/75 dark:text-teal-200 dark:shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
+            className="relative inline-flex items-center gap-1 overflow-hidden rounded-xl border border-teal-400/60 bg-gradient-to-b from-white/75 via-teal-50/40 to-teal-100/50 px-3 py-0.5 text-xs font-semibold text-teal-800 shadow-[0_2px_6px_rgba(13,148,136,0.2),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(13,148,136,0.16)] transition active:scale-90 dark:border-teal-500/45 dark:from-teal-900/55 dark:to-slate-950/75 dark:text-teal-200 dark:shadow-[0_2px_6px_rgba(0,0,0,0.55)]"
           >
             <span
               aria-hidden="true"
@@ -181,7 +181,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         <div
           ref={gridRef}
           onClick={(e) => e.stopPropagation()}
-          className="relative grid grid-cols-2 gap-3 px-1 pt-1"
+          className="relative grid grid-cols-2 gap-3 px-1"
         >
           {visibleGroups.map((g) => (
             <GroupTileCard

@@ -70,7 +70,7 @@ export default function GroupTileCard(p: GroupTileCardProps) {
         </div>
         <span
           aria-label={`Заметок: ${num}`}
-          className={`absolute bottom-0 left-0 z-10 flex items-center justify-center rounded-tr-xl rounded-bl-2xl border-t border-r border-teal-300/70 bg-gradient-to-tr from-teal-200/90 via-teal-100/90 to-white/95 font-bold text-teal-900 shadow-[2px_-2px_6px_rgba(13,148,136,0.18),inset_-1px_1px_1.5px_rgba(255,255,255,0.95)] dark:border-teal-600/50 dark:from-teal-950/95 dark:to-teal-800/80 dark:text-teal-200 ${
+          className={`absolute bottom-0 left-0 z-10 flex items-center justify-center rounded-tr-xl rounded-bl-2xl border-t border-r border-teal-300/55 bg-gradient-to-b from-white/55 via-teal-50/30 to-teal-100/35 font-bold text-teal-900 shadow-[0_2px_5px_rgba(13,148,136,0.14),inset_0_1.5px_2px_rgba(255,255,255,0.85),inset_0_-2px_3px_rgba(13,148,136,0.12)] dark:border-teal-600/40 dark:from-teal-900/45 dark:to-slate-950/55 dark:text-teal-200 ${
             cols === 4 ? 'h-5 min-w-[18px] px-1 text-[9px]' : cols === 3 ? 'h-5.5 min-w-[20px] px-1 text-[10px]' : 'h-6 min-w-[24px] px-1.5 text-[11px]'
           }`}
         >
@@ -83,9 +83,10 @@ export default function GroupTileCard(p: GroupTileCardProps) {
             onTouchStart={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             aria-label="Удалить группу"
-            className={`absolute top-0 right-0 z-20 flex items-center justify-center rounded-tr-2xl rounded-bl-xl border-b border-l border-red-300/80 bg-gradient-to-bl from-red-400 via-red-500 to-red-600 text-white shadow-[-2px_2px_6px_rgba(220,38,38,0.32),inset_1px_-1px_1.5px_rgba(255,255,255,0.55)] transition active:scale-90 dark:border-red-400/50 ${cornerSize}`}
+            className={`absolute top-0 right-0 z-20 flex items-center justify-center overflow-hidden rounded-tr-2xl rounded-bl-xl border-b border-l border-rose-300/65 bg-gradient-to-b from-white/60 via-rose-200/45 to-rose-300/50 text-rose-600 shadow-[0_2px_6px_rgba(244,63,94,0.18),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(244,63,94,0.16)] transition active:scale-90 dark:border-rose-400/40 dark:from-rose-400/25 dark:via-rose-500/20 dark:to-slate-950/55 dark:text-rose-300 dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${cornerSize}`}
           >
-            <X size={cornerIcon} strokeWidth={2.8} />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/75 to-transparent dark:from-white/15" />
+            <X size={cornerIcon} strokeWidth={2.5} className="relative z-10" />
           </button>
         )}
         {p.editMode && (
@@ -95,9 +96,10 @@ export default function GroupTileCard(p: GroupTileCardProps) {
             onTouchStart={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             aria-label="Редактировать группу"
-            className={`absolute right-0 bottom-0 z-20 flex items-center justify-center rounded-tl-xl rounded-br-2xl border-t border-l border-teal-300/75 bg-gradient-to-tl from-teal-200/90 via-teal-100/90 to-white/95 text-teal-900 shadow-[-2px_-2px_6px_rgba(13,148,136,0.18),inset_1px_1px_1.5px_rgba(255,255,255,0.95)] transition active:scale-90 dark:border-teal-600/50 dark:from-teal-950/95 dark:to-teal-800/80 dark:text-teal-200 ${cornerSize}`}
+            className={`absolute right-0 bottom-0 z-20 flex items-center justify-center overflow-hidden rounded-tl-xl rounded-br-2xl border-t border-l border-teal-300/55 bg-gradient-to-b from-white/60 via-teal-50/35 to-teal-100/40 text-teal-800 shadow-[0_2px_5px_rgba(13,148,136,0.14),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(13,148,136,0.12)] transition active:scale-90 dark:border-teal-600/40 dark:from-teal-900/45 dark:to-slate-950/55 dark:text-teal-200 dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${cornerSize}`}
           >
-            <Pencil size={cornerIcon} strokeWidth={2.4} />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/75 to-transparent dark:from-white/15" />
+            <Pencil size={cornerIcon} strokeWidth={2.3} className="relative z-10" />
           </button>
         )}
       </div>

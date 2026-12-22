@@ -181,7 +181,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         <div
           ref={gridRef}
           onClick={(e) => e.stopPropagation()}
-          className="relative grid grid-cols-2 gap-3 px-4"
+          className="relative grid grid-cols-2 gap-4 px-1"
         >
           {visibleGroups.map((g) => (
             <GroupTileCard

@@ -83,7 +83,7 @@ export default function GroupTileCard(p: GroupTileCardProps) {
             onTouchStart={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             aria-label="Удалить группу"
-            className={`absolute top-0 right-0 z-20 flex items-center justify-center overflow-hidden rounded-tr-2xl rounded-bl-xl border-b border-l border-rose-300/65 bg-gradient-to-b from-white/60 via-rose-200/45 to-rose-300/50 text-rose-600 shadow-[0_2px_6px_rgba(244,63,94,0.18),inset_0_1.5px_2px_rgba(255,255,255,0.9),inset_0_-2px_3px_rgba(244,63,94,0.16)] transition active:scale-90 dark:border-rose-400/40 dark:from-rose-400/25 dark:via-rose-500/20 dark:to-slate-950/55 dark:text-rose-300 dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${cornerSize}`}
+            className={`absolute top-0 right-0 z-20 flex items-center justify-center overflow-hidden rounded-tr-2xl rounded-bl-xl border-b border-l border-rose-400/65 bg-gradient-to-b from-white/55 via-rose-300/50 to-rose-400/55 text-rose-700 shadow-[0_2px_6px_rgba(244,63,94,0.22),inset_0_1.5px_2px_rgba(255,255,255,0.85),inset_0_-2px_3px_rgba(244,63,94,0.2)] transition active:scale-90 dark:border-rose-400/50 dark:from-rose-400/35 dark:via-rose-500/30 dark:to-slate-950/60 dark:text-rose-200 dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${cornerSize}`}
           >
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/75 to-transparent dark:from-white/15" />
             <X size={cornerIcon} strokeWidth={2.5} className="relative z-10" />

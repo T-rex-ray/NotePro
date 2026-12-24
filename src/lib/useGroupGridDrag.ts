@@ -103,8 +103,8 @@ export function useGroupGridDrag(
       if (pt && scroller) {
         const r = scroller.getBoundingClientRect();
         let delta = 0;
-        if (pt.y < r.top + topEdge) delta = -Math.ceil(((r.top + topEdge - pt.y) / topEdge) * 8);
-        else if (pt.y > r.bottom - bottomEdge) delta = Math.ceil(((pt.y - (r.bottom - bottomEdge)) / bottomEdge) * 8);
+               if (pt.y < r.top + topEdge) delta = -Math.ceil(((r.top + topEdge - pt.y) / topEdge) * 10);
+        else if (pt.y > r.bottom - bottomEdge) delta = Math.ceil(((pt.y - (r.bottom - bottomEdge)) / bottomEdge) * 10);
         if (delta !== 0) {
           const prev = scroller.scrollTop;
           scroller.scrollTop += delta;

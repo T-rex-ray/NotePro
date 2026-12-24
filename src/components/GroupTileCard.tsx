@@ -39,9 +39,9 @@ export default function GroupTileCard(p: GroupTileCardProps) {
         if (p.editMode) { e.stopPropagation(); p.onStartDrag(t?.clientX, t?.clientY); }
         else p.onStartPress(t?.clientX, t?.clientY);
       }}
-      onTouchMove={() => { if (!p.editMode) p.onCancelPress(); }}
-      onTouchEnd={() => { if (!p.editMode) p.onCancelPress(); }}
-      onTouchCancel={() => { if (!p.editMode) p.onCancelPress(); }}
+            onTouchMove={() => { if (!p.isDragging) p.onCancelPress(); }}
+      onTouchEnd={() => { if (!p.isDragging) p.onCancelPress(); }}
+      onTouchCancel={() => { if (!p.isDragging) p.onCancelPress(); }}
       onMouseDown={(e) => {
         if (p.editMode) { e.stopPropagation(); p.onStartDrag(e.clientX, e.clientY); }
         else p.onStartPress(e.clientX, e.clientY);

@@ -54,9 +54,27 @@ export default function App() {
     notesRef.current = notes;
     saveNotes(notes.filter((n) => n.title.trim() || n.content.trim()));
   }, [notes]);
+    const prevThemeRef = useRef(settings.theme);
   useEffect(() => {
     saveSettings(settings);
-    document.documentElement.classList.toggle('dark', settings.theme === 'dark');
+    const el = document.documentElement;
+    const isDark = settings.theme === 'dark';
+    let t: number | undefined;
+    if (prevThemeRef.current !== settings.theme) {
+      prevThemeRef.current = settings.theme;
+      el.classList.add('theme-fade');
+      t = window.setTimeout(() => {
+        el.classList.remove('theme-fade');
+      }, 2050);
+    }
+    el.classList.toggle('dark', isDark);
+    el.style.backgroundColor = isDark
+      ? '#0f172a'
+      : '#f8fafc';
+    el.style.colorScheme = isDark ? 'dark' : 'light';
+    return () => {
+      if (t) window.clearTimeout(t);
+    };
   }, [settings]);
   useEffect(() => {
     const onInteract = () => armHistory();

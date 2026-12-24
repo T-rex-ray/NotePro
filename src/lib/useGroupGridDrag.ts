@@ -88,15 +88,17 @@ export function useGroupGridDrag(
       onReorder(draggingId, bestId);
     }
   };
-  useEffect(() => {
+    useEffect(() => {
     if (!draggingId) return;
+    const scroller = document.querySelector<HTMLElement>('main');
+    const prevOverflow = scroller ? scroller.style.overflowY : '';
+    if (scroller) scroller.style.overflowY = 'hidden';
     const blockScroll = (e: TouchEvent) => { e.preventDefault(); };
-    window.addEventListener('touchmove', blockScroll, { passive: false });
+    window.addEventListener('touchmove', blockScroll, { passive: false, capture: true });
     let raf = 0;
     const edge = 72;
     const tick = () => {
       const pt = pointerRef.current;
-      const scroller = document.querySelector<HTMLElement>('main');
       if (pt && scroller) {
         const r = scroller.getBoundingClientRect();
         let delta = 0;
@@ -121,9 +123,11 @@ export function useGroupGridDrag(
     };
     raf = requestAnimationFrame(tick);
     return () => {
-      window.removeEventListener('touchmove', blockScroll);
+      if (scroller) scroller.style.overflowY = prevOverflow;
+      window.removeEventListener('touchmove', blockScroll, { capture: true });
       cancelAnimationFrame(raf);
     };
+  }, [draggingId]);
   }, [draggingId]);
   const endDrag = () => {
     clearTimer();

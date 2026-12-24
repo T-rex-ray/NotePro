@@ -17,7 +17,7 @@
     />
     <meta
       name="theme-color"
-      content="#0b1220"
+      content="#0f172a"
     />
     <meta
       name="apple-mobile-web-app-capable"
@@ -27,14 +27,6 @@
       name="mobile-web-app-capable"
       content="yes"
     />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="default"
-    />
-    <meta
-      name="apple-mobile-web-app-title"
-      content="MyNotePro"
-    />
     <script>
       (function () {
         var dark = false;
@@ -42,24 +34,17 @@
           for (var i = 0; i < localStorage.length; i++) {
             var k = localStorage.key(i) || '';
             var v = localStorage.getItem(k) || '';
-            var lk = k.toLowerCase();
-            if (
-              v === 'dark' ||
-              (lk.indexOf('dark') >= 0 && v === 'true') ||
-              (lk.indexOf('theme') >= 0 && v.indexOf('dark') >= 0)
-            ) {
+            if (/"theme"\s*:\s*"dark"/.test(v)) {
               dark = true;
             }
           }
         } catch (e) {}
         var el = document.documentElement;
         el.style.overscrollBehaviorY = 'contain';
-        if (dark) {
-          el.classList.add('dark');
-          el.dataset.theme = 'dark';
-          el.style.backgroundColor = '#0b1220';
-          el.style.colorScheme = 'dark';
-        }
+        var bg = dark ? '#0f172a' : '#f8fafc';
+        if (dark) el.classList.add('dark');
+        el.style.backgroundColor = bg;
+        el.style.colorScheme = dark ? 'dark' : 'light';
       })();
     </script>
     <title>MyNotePro — быстрые заметки</title>
@@ -69,4 +54,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
- 

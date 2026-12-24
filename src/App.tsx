@@ -54,27 +54,23 @@ export default function App() {
     notesRef.current = notes;
     saveNotes(notes.filter((n) => n.title.trim() || n.content.trim()));
   }, [notes]);
-    const prevThemeRef = useRef(settings.theme);
+    const applyThemeDom = useCallback(
+    (isDark: boolean) => {
+      const el = document.documentElement;
+      el.classList.toggle('dark', isDark);
+      el.style.backgroundColor = isDark
+        ? '#0f172a'
+        : '#f8fafc';
+      el.style.colorScheme = isDark
+        ? 'dark'
+        : 'light';
+    },
+    []
+  );
   useEffect(() => {
     saveSettings(settings);
-    const el = document.documentElement;
-    const isDark = settings.theme === 'dark';
-    let t: number | undefined;
-    if (prevThemeRef.current !== settings.theme) {
-      prevThemeRef.current = settings.theme;
-      el.classList.add('theme-fade');
-      t = window.setTimeout(() => {
-        el.classList.remove('theme-fade');
-      }, 2050);
-    }
-    el.classList.toggle('dark', isDark);
-    el.style.backgroundColor = isDark
-      ? '#0f172a'
-      : '#f8fafc';
-    el.style.colorScheme = isDark ? 'dark' : 'light';
-    return () => {
-      if (t) window.clearTimeout(t);
-    };
+    applyThemeDom(settings.theme === 'dark');
+  }, [settings, applyThemeDom]);
   }, [settings]);
   useEffect(() => {
     const onInteract = () => armHistory();
@@ -202,10 +198,32 @@ export default function App() {
   }, []);
   const deleteForever = useCallback((id: string) => setNotes((p) => p.filter((n) => n.id !== id)), []);
   const emptyTrash = useCallback(() => setNotes((p) => p.filter((n) => !n.deletedAt)), []);
-  const toggleTheme = useCallback(
-    () => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' })),
-    []
-  );
+    const toggleTheme = useCallback(() => {
+    const nextDark = settings.theme !== 'dark';
+    const nextTheme = nextDark ? 'dark' : 'light';
+    const doc = document as Document & {
+      startViewTransition?: (
+        cb: () => void
+      ) => void;
+    };
+    const commit = () => {
+      applyThemeDom(nextDark);
+      setSettings((s) => ({
+        ...s,
+        theme: nextTheme,
+      }));
+    };
+    if (doc.startViewTransition) {
+      doc.startViewTransition(commit);
+      return;
+    }
+    const el = document.documentElement;
+    el.classList.add('theme-fade');
+    commit();
+    window.setTimeout(() => {
+      el.classList.remove('theme-fade');
+    }, 2050);
+  }, [settings.theme, applyThemeDom]);
   const changeStartupMode = useCallback((mode: 'quick' | 'list') => {
     setSettings((s) => ({ ...s, startupMode: mode }));
   }, []);

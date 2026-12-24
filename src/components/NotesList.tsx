@@ -67,7 +67,7 @@ export default function NotesList(p: NotesListProps) {
     else if (tab === 'calendar') st.setToast('Календарь заметок — добавим следующим шагом');
     else if (tab === 'menu') st.openModal('settings');
   };
-  const onGroupsRoot = grp.inGroups && !grp.activeGroup;
+  
   const showQuickBar = !grp.inGroups && p.startupMode === 'quick' && !st.barCollapsed;
   const activeMenuNote = p.notes.find((n) => n.id === st.selectedIds.at(0)) ?? null;
   const firstColorNote = p.notes.find((n) => n.id === st.colorEditIds.at(0));

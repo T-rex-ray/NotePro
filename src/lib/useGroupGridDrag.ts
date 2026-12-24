@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 function overlapRatio(a: DOMRect, b: DOMRect): number {
   const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
   const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
@@ -12,6 +12,7 @@ export function useGroupGridDrag(
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const baseShiftRef = useRef({ x: 0, y: 0 });
   const lastSwappedIdRef = useRef<string | null>(null);
   const swapLockRef = useRef(0);
@@ -28,7 +29,9 @@ export function useGroupGridDrag(
     setOffset({ x: 0, y: 0 });
     baseShiftRef.current = { x: 0, y: 0 };
     lastSwappedIdRef.current = null;
-    touchStartRef.current = typeof x === 'number' && typeof y === 'number' ? { x, y } : null;
+    const pt = typeof x === 'number' && typeof y === 'number' ? { x, y } : null;
+    touchStartRef.current = pt;
+    pointerRef.current = pt;
   };
   const startPress = (id: string, x?: number, y?: number) => {
     longFiredRef.current = false;
@@ -50,6 +53,7 @@ export function useGroupGridDrag(
   };
   const moveDrag = (x: number, y: number) => {
     if (!draggingId) return;
+    pointerRef.current = { x, y };
     if (!touchStartRef.current) touchStartRef.current = { x, y };
     const draggedEl = document.querySelector<HTMLElement>(`[data-group-id="${draggingId}"]`);
     setOffset({
@@ -84,11 +88,49 @@ export function useGroupGridDrag(
       onReorder(draggingId, bestId);
     }
   };
+  useEffect(() => {
+    if (!draggingId) return;
+    const blockScroll = (e: TouchEvent) => { e.preventDefault(); };
+    window.addEventListener('touchmove', blockScroll, { passive: false });
+    let raf = 0;
+    const edge = 72;
+    const tick = () => {
+      const pt = pointerRef.current;
+      const scroller = document.querySelector<HTMLElement>('main');
+      if (pt && scroller) {
+        const r = scroller.getBoundingClientRect();
+        let delta = 0;
+        if (pt.y < r.top + edge) delta = -Math.ceil(((r.top + edge - pt.y) / edge) * 8);
+        else if (pt.y > r.bottom - edge) delta = Math.ceil(((pt.y - (r.bottom - edge)) / edge) * 8);
+        if (delta !== 0) {
+          const prev = scroller.scrollTop;
+          scroller.scrollTop += delta;
+          const applied = scroller.scrollTop - prev;
+          if (applied !== 0) {
+            baseShiftRef.current.y += applied;
+            if (touchStartRef.current) {
+              setOffset({
+                x: pt.x - touchStartRef.current.x + baseShiftRef.current.x,
+                y: pt.y - touchStartRef.current.y + baseShiftRef.current.y,
+              });
+            }
+          }
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener('touchmove', blockScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [draggingId]);
   const endDrag = () => {
     clearTimer();
     setDraggingId(null);
     setOffset({ x: 0, y: 0 });
     touchStartRef.current = null;
+    pointerRef.current = null;
     baseShiftRef.current = { x: 0, y: 0 };
     lastSwappedIdRef.current = null;
   };

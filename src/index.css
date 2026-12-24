@@ -29,6 +29,11 @@ body,
     rgba(45, 212, 191, 0.14) 28px
   );
 }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 2s;
+  animation-timing-function: ease-in-out;
+}
 html.theme-fade,
 html.theme-fade *,
 html.theme-fade *::before,
@@ -40,5 +45,5 @@ html.theme-fade *::after {
     fill,
     stroke !important;
   transition-duration: 2s !important;
-  transition-timing-function: ease !important;
+  transition-timing-function: ease-in-out !important;
 }

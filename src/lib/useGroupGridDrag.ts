@@ -128,7 +128,6 @@ export function useGroupGridDrag(
       cancelAnimationFrame(raf);
     };
   }, [draggingId]);
-  }, [draggingId]);
   const endDrag = () => {
     clearTimer();
     setDraggingId(null);

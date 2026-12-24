@@ -96,14 +96,15 @@ export function useGroupGridDrag(
     const blockScroll = (e: TouchEvent) => { e.preventDefault(); };
     window.addEventListener('touchmove', blockScroll, { passive: false, capture: true });
     let raf = 0;
-    const edge = 72;
+       const topEdge = 72;
+    const bottomEdge = 150;
     const tick = () => {
       const pt = pointerRef.current;
       if (pt && scroller) {
         const r = scroller.getBoundingClientRect();
         let delta = 0;
-        if (pt.y < r.top + edge) delta = -Math.ceil(((r.top + edge - pt.y) / edge) * 8);
-        else if (pt.y > r.bottom - edge) delta = Math.ceil(((pt.y - (r.bottom - edge)) / edge) * 8);
+        if (pt.y < r.top + topEdge) delta = -Math.ceil(((r.top + topEdge - pt.y) / topEdge) * 8);
+        else if (pt.y > r.bottom - bottomEdge) delta = Math.ceil(((pt.y - (r.bottom - bottomEdge)) / bottomEdge) * 8);
         if (delta !== 0) {
           const prev = scroller.scrollTop;
           scroller.scrollTop += delta;

@@ -2,18 +2,66 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="icon.svg" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="MyNotePro" />
-    <link rel="preconnect" href="https://googleapis.com" />
-    <link rel="preconnect" href="https://gstatic.com" crossorigin />
-    <link href="https://googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="icon.svg"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="icon-192.png"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, interactive-widget=resizes-content"
+    />
+    <meta
+      name="theme-color"
+      content="#0b1220"
+    />
+    <meta
+      name="apple-mobile-web-app-capable"
+      content="yes"
+    />
+    <meta
+      name="mobile-web-app-capable"
+      content="yes"
+    />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="default"
+    />
+    <meta
+      name="apple-mobile-web-app-title"
+      content="MyNotePro"
+    />
+    <script>
+      (function () {
+        var dark = false;
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i) || '';
+            var v = localStorage.getItem(k) || '';
+            var lk = k.toLowerCase();
+            if (
+              v === 'dark' ||
+              (lk.indexOf('dark') >= 0 && v === 'true') ||
+              (lk.indexOf('theme') >= 0 && v.indexOf('dark') >= 0)
+            ) {
+              dark = true;
+            }
+          }
+        } catch (e) {}
+        var el = document.documentElement;
+        el.style.overscrollBehaviorY = 'contain';
+        if (dark) {
+          el.classList.add('dark');
+          el.dataset.theme = 'dark';
+          el.style.backgroundColor = '#0b1220';
+          el.style.colorScheme = 'dark';
+        }
+      })();
+    </script>
     <title>MyNotePro — быстрые заметки</title>
   </head>
   <body>
@@ -21,3 +69,4 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+ 

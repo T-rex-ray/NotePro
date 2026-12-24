@@ -107,7 +107,12 @@ export default function GroupsGrid(p: GroupsGridProps) {
       onMouseUp={finishDrag}
             className={`min-h-[70vh] pt-0.5 ${drag.draggingId ? 'touch-none' : ''}`}
     >
-      <div className="mb-3 flex min-h-[26px] items-center justify-between gap-2 px-1">
+            <div
+        style={drag.editMode ? { WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' } : undefined}
+        className={`mb-3 flex min-h-[26px] items-center justify-between gap-2 px-1 ${
+          drag.editMode ? 'sticky top-0 z-30 rounded-xl bg-white/55 py-1.5 shadow-2xs dark:bg-slate-900/55' : ''
+        }`}
+      >
         <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-teal-900/60 dark:text-teal-300/60">
           {drag.editMode ? 'Сортировка' : 'Группы'}
         </span>

@@ -71,7 +71,6 @@ export default function App() {
     saveSettings(settings);
     applyThemeDom(settings.theme === 'dark');
   }, [settings, applyThemeDom]);
-  }, [settings]);
   useEffect(() => {
     const onInteract = () => armHistory();
     window.addEventListener('pointerdown', onInteract, { passive: true });

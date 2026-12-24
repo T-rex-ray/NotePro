@@ -105,7 +105,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
       onMouseMove={(e) => { if (drag.draggingId) drag.moveDrag(e.clientX, e.clientY); }}
       onTouchEnd={(e) => { if (drag.draggingId || drag.editMode) e.stopPropagation(); finishDrag(); }}
       onMouseUp={finishDrag}
-      className={`min-h-[70vh] pt-0.5 ${drag.editMode ? 'touch-none' : ''}`}
+            className={`min-h-[70vh] pt-0.5 ${drag.draggingId ? 'touch-none' : ''}`}
     >
       <div className="mb-3 flex min-h-[26px] items-center justify-between gap-2 px-1">
         <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-teal-900/60 dark:text-teal-300/60">

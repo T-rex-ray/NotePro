@@ -29,3 +29,16 @@ body,
     rgba(45, 212, 191, 0.14) 28px
   );
 }
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition-property:
+    background-color,
+    border-color,
+    color,
+    fill,
+    stroke !important;
+  transition-duration: 2s !important;
+  transition-timing-function: ease !important;
+}

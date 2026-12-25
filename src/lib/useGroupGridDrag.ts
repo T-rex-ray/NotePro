@@ -80,83 +80,35 @@ export function useGroupGridDrag(
       lastSwappedIdRef.current = null;
       return;
         }
-        if (bestId !== lastSwappedIdRef.current) {
+            if (bestId !== lastSwappedIdRef.current) {
       const dx =
         draggedEl.offsetLeft -
         bestCard.offsetLeft;
       const dy =
         draggedEl.offsetTop -
         bestCard.offsetTop;
-      const prevL = draggedEl.offsetLeft;
-      const prevT = draggedEl.offsetTop;
       baseShiftRef.current = {
         x: baseShiftRef.current.x + dx,
         y: baseShiftRef.current.y + dy,
       };
-      const nx =
-        x -
-        touchStartRef.current.x +
-        baseShiftRef.current.x;
-      const ny =
-        y -
-        touchStartRef.current.y +
-        baseShiftRef.current.y;
-      draggedEl.style.transform =
-        `translate3d(${nx}px, ${ny}px, 0) scale(1.05)`;
-      draggedEl.dataset.prevL = String(prevL);
-      draggedEl.dataset.prevT = String(prevT);
-      draggedEl.dataset.fixDx = String(dx);
-      draggedEl.dataset.fixDy = String(dy);
-      setOffset({ x: nx, y: ny });
+      setOffset({
+        x:
+          x -
+          touchStartRef.current.x +
+          baseShiftRef.current.x,
+        y:
+          y -
+          touchStartRef.current.y +
+          baseShiftRef.current.y,
+      });
       lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
       if (navigator.vibrate) {
         navigator.vibrate(12);
       }
       onReorder(draggingId, bestId);
-        }
-  };
-    useLayoutEffect(() => {
-    if (!draggingId) return;
-    const el =
-      document.querySelector<HTMLElement>(
-        `[data-group-id="${draggingId}"]`
-      );
-    if (!el || !el.dataset.prevL) return;
-    const prevL = Number(el.dataset.prevL);
-    const prevT = Number(el.dataset.prevT);
-    const oldDx = Number(el.dataset.fixDx);
-    const oldDy = Number(el.dataset.fixDy);
-    delete el.dataset.prevL;
-    delete el.dataset.prevT;
-    delete el.dataset.fixDx;
-    delete el.dataset.fixDy;
-    const realDx = prevL - el.offsetLeft;
-    const realDy = prevT - el.offsetTop;
-    const fx = realDx - oldDx;
-    const fy = realDy - oldDy;
-    if (fx !== 0 || fy !== 0) {
-      baseShiftRef.current = {
-        x: baseShiftRef.current.x + fx,
-        y: baseShiftRef.current.y + fy,
-      };
-      const pt = pointerRef.current;
-      const st = touchStartRef.current;
-      if (pt && st) {
-        const nx =
-          pt.x -
-          st.x +
-          baseShiftRef.current.x;
-        const ny =
-          pt.y -
-          st.y +
-          baseShiftRef.current.y;
-        el.style.transform =
-          `translate3d(${nx}px, ${ny}px, 0) scale(1.05)`;
-        setOffset({ x: nx, y: ny });
-      }
     }
-  });
+  };
        useEffect(() => {
     if (!draggingId) return;
     const scroller =

@@ -1,90 +1,99 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-export function useGroupGridDrag(
-  onReorder?: (from: string, to: string) => void
-) {
+import { useEffect, useRef, useState } from 'react';
+type Slot = { l: number; t: number; w: number; h: number };
+type Fn = (fromId: string, toId: string) => void;
+const q = (id: string) =>
+  document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
+export function useGroupGridDrag(onReorder?: Fn) {
   const [editMode, setEditMode] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const timerRef = useRef<number | null>(null);
-  const longFiredRef = useRef(false);
-  const dragRef = useRef<string | null>(null);
-  const ptRef = useRef<{ x: number; y: number } | null>(null);
-  const grabRef = useRef<{ dx: number; dy: number } | null>(null);
-  const baseRef = useRef<{ left: number; top: number } | null>(null);
-  const lastIdRef = useRef<string | null>(null);
-  const lockRef = useRef(0);
+  const tm = useRef<number | null>(null);
+  const lp = useRef(false);
+  const dragId = useRef<string | null>(null);
+  const pt = useRef<{ x: number; y: number } | null>(null);
+  const startPt = useRef<{ x: number; y: number } | null>(null);
+  const scroll0 = useRef(0);
+  const order = useRef<string[]>([]);
+  const initOrder = useRef<string[]>([]);
+  const slots = useRef<Slot[]>([]);
   const clearTimer = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = null;
+    if (tm.current) clearTimeout(tm.current);
+    tm.current = null;
   };
-  const place = (id: string, measure = false) => {
-    const el = document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
-    const pt = ptRef.current;
-    const gr = grabRef.current;
-    if (!el || !pt || !gr) return;
-    if (measure || !baseRef.current) {
-      el.style.transform = '';
-      const r = el.getBoundingClientRect();
-      baseRef.current = { left: r.left, top: r.top };
-    }
-    const tx = pt.x - gr.dx - baseRef.current.left;
-    const ty = pt.y - gr.dy - baseRef.current.top;
-    el.style.transform = `translate3d(${tx}px,${ty}px,0) scale(1.05)`;
+  const getScroll = () =>
+    document.querySelector<HTMLElement>('main')?.scrollTop ?? 0;
+  const paintDrag = () => {
+    const id = dragId.current;
+    const p = pt.current;
+    const s = startPt.current;
+    const el = id ? q(id) : null;
+    if (!el || !p || !s) return;
+    const dx = p.x - s.x;
+    const dy = p.y - s.y + (getScroll() - scroll0.current);
+    el.style.transform = `translate3d(${dx}px,${dy}px,0) scale(1.05)`;
+  };
+  const layoutOthers = (id: string) => {
+    order.current.forEach((cid, i) => {
+      if (cid === id) return;
+      const el = q(cid);
+      const from = slots.current[initOrder.current.indexOf(cid)];
+      const to = slots.current[i];
+      if (!el || !from || !to) return;
+      el.style.transition = 'transform 240ms cubic-bezier(.22,1,.36,1)';
+      el.style.transform = `translate3d(${to.l - from.l}px,${to.t - from.t}px,0)`;
+    });
   };
   const startPress = (x?: number, y?: number) => {
     clearTimer();
-    longFiredRef.current = false;
-    if (x != null && y != null) ptRef.current = { x, y };
-    timerRef.current = window.setTimeout(() => {
-      longFiredRef.current = true;
+    lp.current = false;
+    if (x != null && y != null) pt.current = { x, y };
+    tm.current = window.setTimeout(() => {
+      lp.current = true;
       setEditMode(true);
     }, 420);
   };
   const startDrag = (id: string, x?: number, y?: number) => {
     clearTimer();
     if (x == null || y == null) return;
-    ptRef.current = { x, y };
-    timerRef.current = window.setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      grabRef.current = { dx: x - r.left, dy: y - r.top };
-      baseRef.current = { left: r.left, top: r.top };
-      dragRef.current = id;
-      lastIdRef.current = null;
+    pt.current = { x, y };
+    tm.current = window.setTimeout(() => {
+      const els = [...document.querySelectorAll<HTMLElement>('[data-group-id]')];
+      initOrder.current = els.map((e) => e.dataset.groupId || '');
+      order.current = [...initOrder.current];
+      slots.current = els.map((e) => ({
+        l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight,
+      }));
+      startPt.current = { x, y };
+      scroll0.current = getScroll();
+      dragId.current = id;
       setDraggingId(id);
-      place(id);
+      paintDrag();
     }, 180);
   };
   const moveDrag = (x: number, y: number) => {
-    ptRef.current = { x, y };
-    const id = dragRef.current;
-    if (!id) return;
-    place(id);
-    if (!onReorder || Date.now() - lockRef.current < 160) return;
-    const el = document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
-    if (!el) return;
-    const a = el.getBoundingClientRect();
-    let best: string | null = null;
-    let maxRatio = 0.5;
-    document.querySelectorAll<HTMLElement>('[data-group-id]').forEach((c) => {
-      const cid = c.dataset.groupId;
-      if (!cid || cid === id) return;
-      const b = c.getBoundingClientRect();
-      const ox = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
-      const oy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-      const ratio = (ox * oy) / Math.max(1, b.width * b.height);
-      if (ratio > maxRatio) { maxRatio = ratio; best = cid; }
+    pt.current = { x, y };
+    const id = dragId.current;
+    const s = startPt.current;
+    if (!id || !s) return;
+    paintDrag();
+    const cur = order.current.indexOf(id);
+    const home = slots.current[initOrder.current.indexOf(id)];
+    if (cur < 0 || !home) return;
+    const ax = home.l + (x - s.x);
+    const ay = home.t + (y - s.y) + (getScroll() - scroll0.current);
+    let hit = -1;
+    let best = 0.5;
+    slots.current.forEach((b, i) => {
+      if (i === cur) return;
+      const ox = Math.max(0, Math.min(ax + home.w, b.l + b.w) - Math.max(ax, b.l));
+      const oy = Math.max(0, Math.min(ay + home.h, b.t + b.h) - Math.max(ay, b.t));
+      const r = (ox * oy) / Math.max(1, b.w * b.h);
+      if (r > best) { best = r; hit = i; }
     });
-    if (!best) { lastIdRef.current = null; return; }
-    if (best !== lastIdRef.current) {
-      lastIdRef.current = best;
-      lockRef.current = Date.now();
-      onReorder(id, best);
-    }
+    if (hit < 0) return;
+    order.current.splice(cur, 1);
+    order.current.splice(hit, 0, id);
+    layoutOthers(id);
   };
-  useLayoutEffect(() => {
-    if (draggingId) place(draggingId, true);
-  });
   useEffect(() => {
     if (!draggingId) return;
     const sc = document.querySelector<HTMLElement>('main');
@@ -92,14 +101,14 @@ export function useGroupGridDrag(
     window.addEventListener('touchmove', block, { passive: false, capture: true });
     let raf = 0;
     const tick = () => {
-      const pt = ptRef.current;
-      if (pt && sc) {
+      const p = pt.current;
+      if (p && sc) {
         const r = sc.getBoundingClientRect();
-        const d = pt.y < r.top + 96 ? -(r.top + 96 - pt.y) : pt.y > r.bottom - 150 ? pt.y - (r.bottom - 150) : 0;
+        const d = p.y < r.top + 96 ? -(r.top + 96 - p.y) : p.y > r.bottom - 150 ? p.y - (r.bottom - 150) : 0;
         if (d) {
           const t = Math.min(1.8, Math.abs(d) / 75);
           sc.scrollTop += Math.sign(d) * Math.max(2, Math.round(t * t * 11));
-          place(draggingId, true);
+          paintDrag();
         }
       }
       raf = requestAnimationFrame(tick);
@@ -109,16 +118,25 @@ export function useGroupGridDrag(
   }, [draggingId]);
   const endDrag = () => {
     clearTimer();
-    dragRef.current = null;
-    ptRef.current = null;
-    grabRef.current = null;
-    baseRef.current = null;
-    lastIdRef.current = null;
+    const id = dragId.current;
+    const toIdx = id ? order.current.indexOf(id) : -1;
+    const fromIdx = id ? initOrder.current.indexOf(id) : -1;
+    initOrder.current.forEach((cid) => {
+      const el = q(cid);
+      if (el) { el.style.transition = ''; el.style.transform = ''; }
+    });
+    dragId.current = null;
+    ptRefReset();
     setDraggingId(null);
+    if (id && onReorder && toIdx >= 0 && toIdx !== fromIdx) {
+      const targetId = initOrder.current[toIdx];
+      if (targetId && targetId !== id) onReorder(id, targetId);
+    }
   };
+  const ptRefReset = () => { pt.current = null; startPt.current = null; };
   const consumeLongPress = () => {
-    if (!longFiredRef.current) return false;
-    longFiredRef.current = false;
+    if (!lp.current) return false;
+    lp.current = false;
     return true;
   };
   return { editMode, setEditMode, draggingId, offset: { x: 0, y: 0 }, startPress, clearTimer, startDrag, moveDrag, endDrag, consumeLongPress };

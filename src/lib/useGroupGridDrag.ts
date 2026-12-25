@@ -114,38 +114,66 @@ export function useGroupGridDrag(
       onReorder(draggingId, bestId);
     }
   };
-    useEffect(() => {
+       useEffect(() => {
     if (!draggingId) return;
-    const scroller = document.querySelector<HTMLElement>('main');
-    const prevOverflow = scroller ? scroller.style.overflowY : '';
-    if (scroller) scroller.style.overflowY = 'hidden';
-    const blockScroll = (e: TouchEvent) => { e.preventDefault(); };
-    window.addEventListener('touchmove', blockScroll, { passive: false, capture: true });
+    const scroller =
+      document.querySelector<HTMLElement>(
+        'main'
+      );
+    const blockScroll = (e: TouchEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener(
+      'touchmove',
+      blockScroll,
+      { passive: false, capture: true }
+    );
     let raf = 0;
-       const topEdge = 72;
+    const topEdge = 96;
     const bottomEdge = 150;
     const tick = () => {
       const pt = pointerRef.current;
       if (pt && scroller) {
-        const r = scroller.getBoundingClientRect();
-        let delta = 0;
-                const depth = pt.y < r.top + topEdge ? r.top + topEdge - pt.y : pt.y > r.bottom - bottomEdge ? pt.y - (r.bottom - bottomEdge) : 0;
-        if (depth > 0) {
-          const t = Math.min(1.5, depth / 90);
-          delta = Math.sign(pt.y < r.top + topEdge ? -1 : 1) * Math.max(1, Math.round(t * t * 9));
+        const r =
+          scroller.getBoundingClientRect();
+        let depth = 0;
+        let dir = 0;
+        if (pt.y < r.top + topEdge) {
+          depth = r.top + topEdge - pt.y;
+          dir = -1;
+        } else if (
+          pt.y >
+          r.bottom - bottomEdge
+        ) {
+          depth =
+            pt.y - (r.bottom - bottomEdge);
+          dir = 1;
         }
-        if (delta !== 0) {
+        if (depth > 0 && dir !== 0) {
+          const t = Math.min(1.8, depth / 75);
+          const step = Math.max(
+            2,
+            Math.round(t * t * 11)
+          );
           const prev = scroller.scrollTop;
-          scroller.scrollTop += delta;
-          const applied = scroller.scrollTop - prev;
-          if (applied !== 0) {
-            baseShiftRef.current.y += applied;
-            if (touchStartRef.current) {
-              setOffset({
-                x: pt.x - touchStartRef.current.x + baseShiftRef.current.x,
-                y: pt.y - touchStartRef.current.y + baseShiftRef.current.y,
-              });
-            }
+          scroller.scrollTop += dir * step;
+          const moved =
+            scroller.scrollTop - prev;
+          if (
+            moved !== 0 &&
+            touchStartRef.current
+          ) {
+            baseShiftRef.current.y += moved;
+            setOffset({
+              x:
+                pt.x -
+                touchStartRef.current.x +
+                baseShiftRef.current.x,
+              y:
+                pt.y -
+                touchStartRef.current.y +
+                baseShiftRef.current.y,
+            });
           }
         }
       }
@@ -153,8 +181,11 @@ export function useGroupGridDrag(
     };
     raf = requestAnimationFrame(tick);
     return () => {
-      if (scroller) scroller.style.overflowY = prevOverflow;
-      window.removeEventListener('touchmove', blockScroll, { capture: true });
+      window.removeEventListener(
+        'touchmove',
+        blockScroll,
+        { capture: true }
+      );
       cancelAnimationFrame(raf);
     };
   }, [draggingId]);

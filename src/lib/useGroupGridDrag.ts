@@ -61,10 +61,18 @@ export function useGroupGridDrag(
     pointerRef.current = { x, y };
     if (!touchStartRef.current) touchStartRef.current = { x, y };
     const draggedEl = document.querySelector<HTMLElement>(`[data-group-id="${draggingId}"]`);
-    setOffset({
-      x: x - touchStartRef.current.x + baseShiftRef.current.x,
-      y: y - touchStartRef.current.y + baseShiftRef.current.y,
-    });
+        const curX =
+      x -
+      touchStartRef.current.x +
+      baseShiftRef.current.x;
+    const curY =
+      y -
+      touchStartRef.current.y +
+      baseShiftRef.current.y;
+    if (draggedEl) {
+      draggedEl.style.transform =
+        `translate3d(${curX}px, ${curY}px, 0) scale(1.05)`;
+    }
         if (!onReorder || !draggedEl || Date.now() - swapLockRef.current < 430) return;
     const draggedRect = draggedEl.getBoundingClientRect();
     let bestCard: HTMLElement | null = null;

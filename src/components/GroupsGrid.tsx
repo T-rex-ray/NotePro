@@ -119,7 +119,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         el.getAnimations().forEach((a) => a.cancel());
         el.animate(
           [{ transform: `translate3d(${x}px, ${y}px, 0) scale(1.05)` }, { transform: 'translate3d(0, 0, 0) scale(1)' }],
-          { duration: 160, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
         );
       }
       return;

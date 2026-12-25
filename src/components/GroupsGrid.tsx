@@ -47,59 +47,6 @@ export default function GroupsGrid(p: GroupsGridProps) {
     saveGroupColumns(next);
   };
   const orderKey = `${cols}:${allGroups.map((g) => g.id).join(',')}`;
-    useLayoutEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const cards =
-      grid.querySelectorAll<HTMLElement>(
-        '[data-group-id]'
-      );
-    cards.forEach((el) => {
-      el.getAnimations().forEach((a) => {
-        a.cancel();
-      });
-    });
-    const nextPos: Record<
-      string,
-      { left: number; top: number }
-    > = {};
-    cards.forEach((el) => {
-      const id = el.dataset.groupId;
-      if (!id) return;
-      const pos = {
-        left: el.offsetLeft,
-        top: el.offsetTop,
-      };
-      nextPos[id] = pos;
-      const prev = prevPosRef.current[id];
-      if (prev && id !== drag.draggingId) {
-        const dx = prev.left - pos.left;
-        const dy = prev.top - pos.top;
-        if (
-          Math.abs(dx) > 1 ||
-          Math.abs(dy) > 1
-        ) {
-          el.animate(
-            [
-              {
-                transform: `translate3d(${dx}px, ${dy}px, 0)`,
-              },
-              {
-                transform:
-                  'translate3d(0, 0, 0)',
-              },
-            ],
-            {
-                            duration: 420,
-              easing:
-                               'cubic-bezier(0.45, 0, 0.55, 1)',
-            }
-          );
-        }
-      }
-    });
-    prevPosRef.current = nextPos;
-  }, [orderKey]);
   const counts: Record<string, number> = {};
   allGroups.forEach((g) => { counts[g.id] = 0; });
   p.notes.forEach((n) => {

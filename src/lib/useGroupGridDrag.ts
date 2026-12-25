@@ -53,7 +53,7 @@ export function useGroupGridDrag(onReorder?: (from: string, to: string) => void)
     const id = dragRef.current;
     if (!id) return;
     place(id);
-    if (!onReorder || Date.now() - lockRef.current < 60) return;
+    if (!onReorder || Date.now() - lockRef.current < 160) return;
     const el = document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
     if (!el) return;
     const a = el.getBoundingClientRect();

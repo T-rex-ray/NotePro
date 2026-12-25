@@ -71,20 +71,46 @@ export function useGroupGridDrag(
       const ratio = overlapRatio(draggedRect, card.getBoundingClientRect());
       if (ratio > bestRatio) { bestRatio = ratio; bestId = id; bestCard = card; }
     });
-    if (!bestId || !bestCard) { lastSwappedIdRef.current = null; return; }
+        if (!bestId || !bestCard) {
+      lastSwappedIdRef.current = null;
+      return;
+    }
     if (bestId !== lastSwappedIdRef.current) {
-      const targetEl = bestCard as HTMLElement;
+      const targetRect =
+        bestCard.getBoundingClientRect();
+      const dragBaseLeft =
+        draggedRect.left -
+        (x -
+          touchStartRef.current.x +
+          baseShiftRef.current.x);
+      const dragBaseTop =
+        draggedRect.top -
+        (y -
+          touchStartRef.current.y +
+          baseShiftRef.current.y);
       baseShiftRef.current = {
-        x: baseShiftRef.current.x + draggedEl.offsetLeft - targetEl.offsetLeft,
-        y: baseShiftRef.current.y + draggedEl.offsetTop - targetEl.offsetTop,
+        x:
+          baseShiftRef.current.x +
+          (dragBaseLeft - targetRect.left),
+        y:
+          baseShiftRef.current.y +
+          (dragBaseTop - targetRect.top),
       };
       setOffset({
-        x: x - touchStartRef.current.x + baseShiftRef.current.x,
-        y: y - touchStartRef.current.y + baseShiftRef.current.y,
+        x:
+          x -
+          touchStartRef.current.x +
+          baseShiftRef.current.x,
+        y:
+          y -
+          touchStartRef.current.y +
+          baseShiftRef.current.y,
       });
       lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
-      if (navigator.vibrate) navigator.vibrate(12);
+      if (navigator.vibrate) {
+        navigator.vibrate(12);
+      }
       onReorder(draggingId, bestId);
     }
   };

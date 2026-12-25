@@ -38,7 +38,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       const from = slots.current[initOrder.current.indexOf(cid)];
       const to = slots.current[i];
       if (!el || !from || !to) return;
-      el.style.transition = 'transform 240ms cubic-bezier(.22,1,.36,1)';
+      el.style.transition = 'transform 420ms cubic-bezier(.45,0,.55,1)';
       el.style.transform = `translate3d(${to.l - from.l}px,${to.t - from.t}px,0)`;
     });
   };

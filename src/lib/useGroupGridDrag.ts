@@ -59,7 +59,11 @@ export function useGroupGridDrag(onReorder?: Fn) {
     clearTimer();
     if (x == null || y == null) return;
     pt.current = { x, y };
+    const x0 = x;
+    const y0 = y;
     tm.current = window.setTimeout(() => {
+      const p = pt.current;
+      if (!p || Math.hypot(p.x - x0, p.y - y0) > 10) return;
       const els = [...document.querySelectorAll<HTMLElement>('[data-group-id]')];
       initOrder.current = els.map((e) => e.dataset.groupId || '');
       slots.current = els.map((e) => ({
@@ -67,7 +71,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       }));
       fromIdx.current = initOrder.current.indexOf(id);
       targetIdx.current = -1;
-      startPt.current = { x, y };
+      startPt.current = { x: p.x, y: p.y };
       scroll0.current = getScroll();
       dragId.current = id;
       setDraggingId(id);
@@ -106,6 +110,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
   useEffect(() => {
     if (!draggingId) return;
     const sc = document.querySelector<HTMLElement>('main');
+    if (sc) sc.style.touchAction = 'none';
     const block = (e: TouchEvent) => e.preventDefault();
     window.addEventListener('touchmove', block, { passive: false, capture: true });
     let raf = 0;
@@ -123,7 +128,11 @@ export function useGroupGridDrag(onReorder?: Fn) {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { window.removeEventListener('touchmove', block, { capture: true }); cancelAnimationFrame(raf); };
+    return () => {
+      if (sc) sc.style.touchAction = '';
+      window.removeEventListener('touchmove', block, { capture: true });
+      cancelAnimationFrame(raf);
+    };
   }, [draggingId]);
   const endDrag = () => {
     clearTimer();

@@ -91,6 +91,17 @@ export function useGroupGridDrag(
         x: baseShiftRef.current.x + dx,
         y: baseShiftRef.current.y + dy,
       };
+                    const nx =
+        x -
+        touchStartRef.current.x +
+        baseShiftRef.current.x;
+      const ny =
+        y -
+        touchStartRef.current.y +
+        baseShiftRef.current.y;
+      draggedEl.style.transform =
+        `translate3d(${nx}px, ${ny}px, 0) scale(1.05)`;
+      setOffset({ x: nx, y: ny });
       lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
       onReorder(draggingId, bestId);

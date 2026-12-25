@@ -51,7 +51,7 @@ export default function GroupTileCard(p: GroupTileCardProps) {
       onContextMenu={(e) => e.preventDefault()}
       style={dragStyle}
       className={`relative flex cursor-pointer select-none flex-col items-center ${
-        p.isDragging ? 'pointer-events-none z-30' : 'transition-transform duration-150 active:scale-[0.97]'
+              p.isDragging ? 'pointer-events-none z-30' : 'active:scale-[0.97]'
       }`}
     >
       <div

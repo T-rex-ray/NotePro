@@ -92,7 +92,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
             {
                             duration: 420,
               easing:
-                'cubic-bezier(0.4, 0, 0.2, 1)',
+                               'cubic-bezier(0.45, 0, 0.55, 1)',
             }
           );
         }

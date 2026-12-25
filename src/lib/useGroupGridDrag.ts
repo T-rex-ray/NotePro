@@ -75,26 +75,16 @@ export function useGroupGridDrag(
       lastSwappedIdRef.current = null;
       return;
     }
-    if (bestId !== lastSwappedIdRef.current) {
-      const targetRect =
-        bestCard.getBoundingClientRect();
-      const dragBaseLeft =
-        draggedRect.left -
-        (x -
-          touchStartRef.current.x +
-          baseShiftRef.current.x);
-      const dragBaseTop =
-        draggedRect.top -
-        (y -
-          touchStartRef.current.y +
-          baseShiftRef.current.y);
+        if (bestId !== lastSwappedIdRef.current) {
+      const dx =
+        draggedEl.offsetLeft -
+        bestCard.offsetLeft;
+      const dy =
+        draggedEl.offsetTop -
+        bestCard.offsetTop;
       baseShiftRef.current = {
-        x:
-          baseShiftRef.current.x +
-          (dragBaseLeft - targetRect.left),
-        y:
-          baseShiftRef.current.y +
-          (dragBaseTop - targetRect.top),
+        x: baseShiftRef.current.x + dx,
+        y: baseShiftRef.current.y + dy,
       };
       setOffset({
         x:

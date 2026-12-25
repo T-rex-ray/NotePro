@@ -119,7 +119,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
         el.getAnimations().forEach((a) => a.cancel());
         el.animate(
           [{ transform: `translate3d(${x}px, ${y}px, 0) scale(1.05)` }, { transform: 'translate3d(0, 0, 0) scale(1)' }],
-          { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          { duration: 160, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
         );
       }
       return;
@@ -129,10 +129,28 @@ export default function GroupsGrid(p: GroupsGridProps) {
   return (
     <div
       onClick={() => { if (drag.editMode && Date.now() - justDraggedAtRef.current >= 400) drag.setEditMode(false); }}
-      onTouchStart={(e) => { if (drag.editMode) e.stopPropagation(); }}
-      onTouchMove={(e) => { if (!drag.draggingId) return; e.stopPropagation(); const t = e.touches.item(0); if (t) drag.moveDrag(t.clientX, t.clientY); }}
-      onMouseMove={(e) => { if (drag.draggingId) drag.moveDrag(e.clientX, e.clientY); }}
-      onTouchEnd={(e) => { if (drag.draggingId || drag.editMode) e.stopPropagation(); finishDrag(); }}
+            onTouchStart={(e) => {
+        if (drag.editMode) e.stopPropagation();
+      }}
+      onTouchMove={(e) => {
+        if (drag.editMode || drag.draggingId) {
+          e.stopPropagation();
+        }
+        if (!drag.draggingId) return;
+        const t = e.touches.item(0);
+        if (t) drag.moveDrag(t.clientX, t.clientY);
+      }}
+      onMouseMove={(e) => {
+        if (drag.draggingId) {
+          drag.moveDrag(e.clientX, e.clientY);
+        }
+      }}
+      onTouchEnd={(e) => {
+        if (drag.draggingId || drag.editMode) {
+          e.stopPropagation();
+        }
+        finishDrag();
+      }}
       onMouseUp={finishDrag}
             className={`min-h-[70vh] pt-0.5 ${drag.draggingId ? 'touch-none' : ''}`}
     >

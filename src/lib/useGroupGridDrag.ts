@@ -75,34 +75,62 @@ export function useGroupGridDrag(
       lastSwappedIdRef.current = null;
       return;
     }
-        if (bestId !== lastSwappedIdRef.current) {
-      const dx =
-        draggedEl.offsetLeft -
-        bestCard.offsetLeft;
-      const dy =
-        draggedEl.offsetTop -
-        bestCard.offsetTop;
+            if (bestId !== lastSwappedIdRef.current) {
+      const prevLeft = draggedEl.offsetLeft;
+      const prevTop = draggedEl.offsetTop;
+      const dx = prevLeft - bestCard.offsetLeft;
+      const dy = prevTop - bestCard.offsetTop;
       baseShiftRef.current = {
         x: baseShiftRef.current.x + dx,
         y: baseShiftRef.current.y + dy,
       };
-      setOffset({
-        x:
-          x -
-          touchStartRef.current.x +
-          baseShiftRef.current.x,
-        y:
-          y -
-          touchStartRef.current.y +
-          baseShiftRef.current.y,
-      });
+      const nextX =
+        x -
+        touchStartRef.current.x +
+        baseShiftRef.current.x;
+      const nextY =
+        y -
+        touchStartRef.current.y +
+        baseShiftRef.current.y;
+      setOffset({ x: nextX, y: nextY });
       lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
       if (navigator.vibrate) {
         navigator.vibrate(12);
       }
       onReorder(draggingId, bestId);
-    }
+      requestAnimationFrame(() => {
+        const realDx =
+          prevLeft - draggedEl.offsetLeft;
+        const realDy =
+          prevTop - draggedEl.offsetTop;
+        const fixX = realDx - dx;
+        const fixY = realDy - dy;
+        if (
+          Math.abs(fixX) > 0.5 ||
+          Math.abs(fixY) > 0.5
+        ) {
+          baseShiftRef.current = {
+            x: baseShiftRef.current.x + fixX,
+            y: baseShiftRef.current.y + fixY,
+          };
+          const pt = pointerRef.current;
+          const st = touchStartRef.current;
+          if (pt && st) {
+            setOffset({
+              x:
+                pt.x -
+                st.x +
+                baseShiftRef.current.x,
+              y:
+                pt.y -
+                st.y +
+                baseShiftRef.current.y,
+            });
+          }
+        }
+      });
+            }
   };
        useEffect(() => {
     if (!draggingId) return;

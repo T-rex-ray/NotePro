@@ -47,30 +47,59 @@ export default function GroupsGrid(p: GroupsGridProps) {
     saveGroupColumns(next);
   };
   const orderKey = `${cols}:${allGroups.map((g) => g.id).join(',')}`;
-  useLayoutEffect(() => {
+    useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
-    const nextPos: Record<string, { left: number; top: number }> = {};
-    grid.querySelectorAll<HTMLElement>('[data-group-id]').forEach((el) => {
+    const cards =
+      grid.querySelectorAll<HTMLElement>(
+        '[data-group-id]'
+      );
+    cards.forEach((el) => {
+      el.getAnimations().forEach((a) => {
+        a.cancel();
+      });
+    });
+    const nextPos: Record<
+      string,
+      { left: number; top: number }
+    > = {};
+    cards.forEach((el) => {
       const id = el.dataset.groupId;
       if (!id) return;
-      const pos = { left: el.offsetLeft, top: el.offsetTop };
+      const pos = {
+        left: el.offsetLeft,
+        top: el.offsetTop,
+      };
       nextPos[id] = pos;
       const prev = prevPosRef.current[id];
       if (prev && id !== drag.draggingId) {
         const dx = prev.left - pos.left;
         const dy = prev.top - pos.top;
-        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-          el.getAnimations().forEach((a) => a.cancel());
+        if (
+          Math.abs(dx) > 1 ||
+          Math.abs(dy) > 1
+        ) {
           el.animate(
-            [{ transform: `translate3d(${dx}px, ${dy}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
-            { duration: 750, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            [
+              {
+                transform: `translate3d(${dx}px, ${dy}px, 0)`,
+              },
+              {
+                transform:
+                  'translate3d(0, 0, 0)',
+              },
+            ],
+            {
+              duration: 160,
+              easing:
+                'cubic-bezier(0.2, 0, 0, 1)',
+            }
           );
         }
       }
     });
     prevPosRef.current = nextPos;
-  }, [orderKey, drag.draggingId]);
+  }, [orderKey]);
   const counts: Record<string, number> = {};
   allGroups.forEach((g) => { counts[g.id] = 0; });
   p.notes.forEach((n) => {

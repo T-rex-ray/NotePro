@@ -65,7 +65,7 @@ export function useGroupGridDrag(
       x: x - touchStartRef.current.x + baseShiftRef.current.x,
       y: y - touchStartRef.current.y + baseShiftRef.current.y,
     });
-    if (!onReorder || !draggedEl || Date.now() - swapLockRef.current < 180) return;
+        if (!onReorder || !draggedEl || Date.now() - swapLockRef.current < 430) return;
     const draggedRect = draggedEl.getBoundingClientRect();
     let bestCard: HTMLElement | null = null;
     let bestId: string | null = null;
@@ -91,16 +91,6 @@ export function useGroupGridDrag(
         x: baseShiftRef.current.x + dx,
         y: baseShiftRef.current.y + dy,
       };
-      setOffset({
-        x:
-          x -
-          touchStartRef.current.x +
-          baseShiftRef.current.x,
-        y:
-          y -
-          touchStartRef.current.y +
-          baseShiftRef.current.y,
-      });
       lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
       onReorder(draggingId, bestId);

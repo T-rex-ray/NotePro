@@ -15,6 +15,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
   const order = useRef<string[]>([]);
   const initOrder = useRef<string[]>([]);
   const slots = useRef<Slot[]>([]);
+  const lastSlot = useRef(-1);
   const clearTimer = () => {
     if (tm.current) clearTimeout(tm.current);
     tm.current = null;
@@ -65,6 +66,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       startPt.current = { x, y };
       scroll0.current = getScroll();
       dragId.current = id;
+      lastSlot.current = -1;
       setDraggingId(id);
       paintDrag();
     }, 180);
@@ -89,7 +91,9 @@ export function useGroupGridDrag(onReorder?: Fn) {
       const r = (ox * oy) / Math.max(1, b.w * b.h);
       if (r > best) { best = r; hit = i; }
     });
-    if (hit < 0) return;
+    if (hit < 0) { lastSlot.current = -1; return; }
+    if (hit === lastSlot.current) return;
+    lastSlot.current = hit;
     order.current.splice(cur, 1);
     order.current.splice(hit, 0, id);
     layoutOthers(id);
@@ -126,14 +130,15 @@ export function useGroupGridDrag(onReorder?: Fn) {
       if (el) { el.style.transition = ''; el.style.transform = ''; }
     });
     dragId.current = null;
-    ptRefReset();
+    pt.current = null;
+    startPt.current = null;
+    lastSlot.current = -1;
     setDraggingId(null);
     if (id && onReorder && toIdx >= 0 && toIdx !== fromIdx) {
       const targetId = initOrder.current[toIdx];
       if (targetId && targetId !== id) onReorder(id, targetId);
     }
   };
-  const ptRefReset = () => { pt.current = null; startPt.current = null; };
   const consumeLongPress = () => {
     if (!lp.current) return false;
     lp.current = false;

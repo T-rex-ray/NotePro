@@ -25,9 +25,12 @@ export default function GroupTileCard(p: GroupTileCardProps) {
   const iconSize = cols === 2 ? 28 : cols === 3 ? 20 : 16;
   const cornerSize = cols === 2 ? 'h-7 w-7' : cols === 3 ? 'h-6 w-6' : 'h-5 w-5';
   const cornerIcon = cols === 2 ? 13 : cols === 3 ? 11 : 9;
-  const dragStyle = p.isDragging
-    ? { transform: `translate3d(${p.dragOffset.x}px, ${p.dragOffset.y}px, 0) scale(1.05)` }
-    : undefined;
+    const dragStyle = p.isDragging
+    ? {
+        transform: `translate3d(${p.dragOffset.x}px, ${p.dragOffset.y}px, 0) scale(1.05)`,
+        willChange: 'transform' as const,
+      }
+    : { contain: 'layout style' as const };
   return (
     <div
       data-group-id={p.group.id}

@@ -65,7 +65,7 @@ export function useGroupGridDrag(
       x: x - touchStartRef.current.x + baseShiftRef.current.x,
       y: y - touchStartRef.current.y + baseShiftRef.current.y,
     });
-    if (!onReorder || !draggedEl || Date.now() - swapLockRef.current < 450) return;
+    if (!onReorder || !draggedEl || Date.now() - swapLockRef.current < 180) return;
     const draggedRect = draggedEl.getBoundingClientRect();
     let bestCard: HTMLElement | null = null;
     let bestId: string | null = null;

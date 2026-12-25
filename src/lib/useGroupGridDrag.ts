@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-export function useGroupGridDrag(onReorder?: (from: string, to: string) => void) {
+export function useGroupGridDrag(
+  onReorder?: (from: string, to: string) => void
+) {
   const [editMode, setEditMode] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -7,21 +9,25 @@ export function useGroupGridDrag(onReorder?: (from: string, to: string) => void)
   const dragRef = useRef<string | null>(null);
   const ptRef = useRef<{ x: number; y: number } | null>(null);
   const grabRef = useRef<{ dx: number; dy: number } | null>(null);
+  const baseRef = useRef<{ left: number; top: number } | null>(null);
   const lastIdRef = useRef<string | null>(null);
   const lockRef = useRef(0);
   const clearTimer = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
   };
-  const place = (id: string) => {
+  const place = (id: string, measure = false) => {
     const el = document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
     const pt = ptRef.current;
     const gr = grabRef.current;
     if (!el || !pt || !gr) return;
-    el.style.transform = '';
-    const r = el.getBoundingClientRect();
-    const tx = pt.x - gr.dx - r.left;
-    const ty = pt.y - gr.dy - r.top;
+    if (measure || !baseRef.current) {
+      el.style.transform = '';
+      const r = el.getBoundingClientRect();
+      baseRef.current = { left: r.left, top: r.top };
+    }
+    const tx = pt.x - gr.dx - baseRef.current.left;
+    const ty = pt.y - gr.dy - baseRef.current.top;
     el.style.transform = `translate3d(${tx}px,${ty}px,0) scale(1.05)`;
   };
   const startPress = (x?: number, y?: number) => {
@@ -42,6 +48,7 @@ export function useGroupGridDrag(onReorder?: (from: string, to: string) => void)
       if (!el) return;
       const r = el.getBoundingClientRect();
       grabRef.current = { dx: x - r.left, dy: y - r.top };
+      baseRef.current = { left: r.left, top: r.top };
       dragRef.current = id;
       lastIdRef.current = null;
       setDraggingId(id);
@@ -76,7 +83,7 @@ export function useGroupGridDrag(onReorder?: (from: string, to: string) => void)
     }
   };
   useLayoutEffect(() => {
-    if (draggingId) place(draggingId);
+    if (draggingId) place(draggingId, true);
   });
   useEffect(() => {
     if (!draggingId) return;
@@ -92,7 +99,7 @@ export function useGroupGridDrag(onReorder?: (from: string, to: string) => void)
         if (d) {
           const t = Math.min(1.8, Math.abs(d) / 75);
           sc.scrollTop += Math.sign(d) * Math.max(2, Math.round(t * t * 11));
-          place(draggingId);
+          place(draggingId, true);
         }
       }
       raf = requestAnimationFrame(tick);
@@ -105,6 +112,7 @@ export function useGroupGridDrag(onReorder?: (from: string, to: string) => void)
     dragRef.current = null;
     ptRef.current = null;
     grabRef.current = null;
+    baseRef.current = null;
     lastIdRef.current = null;
     setDraggingId(null);
   };

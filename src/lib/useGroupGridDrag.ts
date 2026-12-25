@@ -83,16 +83,23 @@ export function useGroupGridDrag(onReorder?: Fn) {
     paintDrag();
     const ax = home.l + (x - s.x);
     const ay = home.t + (y - s.y) + (getScroll() - scroll0.current);
+    const prev = targetIdx.current;
     let hit = -1;
-    let best = 0.5;
-    slots.current.forEach((b, i) => {
-      if (i === fromIdx.current) return;
+    let best = 0.52;
+    const ratioOf = (b: Slot) => {
       const ox = Math.max(0, Math.min(ax + home.w, b.l + b.w) - Math.max(ax, b.l));
       const oy = Math.max(0, Math.min(ay + home.h, b.t + b.h) - Math.max(ay, b.t));
-      const r = (ox * oy) / Math.max(1, b.w * b.h);
+      return (ox * oy) / Math.max(1, b.w * b.h);
+    };
+    slots.current.forEach((b, i) => {
+      if (i === fromIdx.current) return;
+      const r = ratioOf(b);
       if (r > best) { best = r; hit = i; }
     });
-    if (hit === targetIdx.current) return;
+    if (hit < 0 && prev >= 0 && slots.current[prev] && ratioOf(slots.current[prev]) > 0.25) {
+      hit = prev;
+    }
+    if (hit === prev) return;
     targetIdx.current = hit;
     showSwap(id, hit);
   };

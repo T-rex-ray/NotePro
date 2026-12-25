@@ -103,9 +103,6 @@ export function useGroupGridDrag(
       });
       lastSwappedIdRef.current = bestId;
       swapLockRef.current = Date.now();
-      if (navigator.vibrate) {
-        navigator.vibrate(12);
-      }
       onReorder(draggingId, bestId);
     }
   };

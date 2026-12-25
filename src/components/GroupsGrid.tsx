@@ -90,9 +90,9 @@ export default function GroupsGrid(p: GroupsGridProps) {
               },
             ],
             {
-              duration: 320,
+                            duration: 420,
               easing:
-                'cubic-bezier(0.22, 1, 0.36, 1)',
+                'cubic-bezier(0.4, 0, 0.2, 1)',
             }
           );
         }

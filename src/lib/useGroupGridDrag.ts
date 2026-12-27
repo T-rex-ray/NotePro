@@ -63,7 +63,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       els.forEach((e) => {
         const isMe = e.dataset.groupId === id;
         e.style.willChange = 'transform';
-        e.style.transition = isMe ? 'none' : 'transform 360ms cubic-bezier(.45,0,.55,1)';
+        e.style.transition = isMe ? 'none' : 'transform 200ms cubic-bezier(.2,0,0,1)';
         if (!isMe) e.style.transform = 'translate3d(0,0,0)';
         else e.style.zIndex = '30';
       });

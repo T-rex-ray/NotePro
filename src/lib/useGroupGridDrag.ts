@@ -16,6 +16,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
   const fromIdx = useRef(-1);
   const targetIdx = useRef(-1);
   const unwatch = useRef<(() => void) | null>(null);
+  const endRef = useRef<() => void>(() => {});
   const clearTimer = () => {
     if (tm.current) clearTimeout(tm.current);
     tm.current = null;
@@ -64,7 +65,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
         e.style.willChange = 'transform';
         e.style.transition = isMe ? 'none' : 'transform 420ms cubic-bezier(.45,0,.55,1)';
         if (!isMe) e.style.transform = 'translate3d(0,0,0)';
-        else { e.style.zIndex = '30'; e.style.pointerEvents = 'none'; }
+        else e.style.zIndex = '30';
       });
       fromIdx.current = initOrder.current.indexOf(id);
       targetIdx.current = -1; startPt.current = { x: p.x, y: p.y };
@@ -90,12 +91,35 @@ export function useGroupGridDrag(onReorder?: Fn) {
     if (hit === prev) return;
     targetIdx.current = hit; showSwap(prev, hit);
   };
+  const endDrag = () => {
+    clearTimer();
+    const id = dragId.current; const hit = targetIdx.current;
+    const targetId = hit >= 0 ? initOrder.current[hit] : '';
+    const active = id ? q(id) : null;
+    const fromTransform = active ? active.style.transform : '';
+    initOrder.current.forEach((cid) => {
+      const el = q(cid);
+      if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; }
+    });
+    if (active && (!targetId || targetId === id) && fromTransform) {
+      active.style.zIndex = '30';
+      const anim = active.animate([{ transform: fromTransform }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });
+      anim.onfinish = () => { active.style.zIndex = ''; };
+    }
+    dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
+    setDraggingId(null);
+    if (id && onReorder && targetId && targetId !== id) onReorder(id, targetId);
+  };
+  endRef.current = endDrag;
   useEffect(() => {
     if (!draggingId) return;
     const sc = document.querySelector<HTMLElement>('main');
     if (sc) { sc.style.touchAction = 'none'; sc.style.overflowY = 'hidden'; }
     const block = (e: TouchEvent) => e.preventDefault();
+    const onUp = () => endRef.current();
     window.addEventListener('touchmove', block, { passive: false, capture: true });
+    window.addEventListener('touchend', onUp, { capture: true });
+    window.addEventListener('touchcancel', onUp, { capture: true });
     let raf = 0;
     const tick = () => {
       const p = pt.current;
@@ -107,27 +131,14 @@ export function useGroupGridDrag(onReorder?: Fn) {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { if (sc) { sc.style.touchAction = ''; sc.style.overflowY = ''; } window.removeEventListener('touchmove', block, { capture: true }); cancelAnimationFrame(raf); };
+    return () => {
+      if (sc) { sc.style.touchAction = ''; sc.style.overflowY = ''; }
+      window.removeEventListener('touchmove', block, { capture: true });
+      window.removeEventListener('touchend', onUp, { capture: true });
+      window.removeEventListener('touchcancel', onUp, { capture: true });
+      cancelAnimationFrame(raf);
+    };
   }, [draggingId]);
-  const endDrag = () => {
-    clearTimer();
-    const id = dragId.current; const hit = targetIdx.current;
-    const targetId = hit >= 0 ? initOrder.current[hit] : '';
-    const active = id ? q(id) : null;
-    const fromTransform = active ? active.style.transform : '';
-    initOrder.current.forEach((cid) => {
-      const el = q(cid);
-      if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; el.style.pointerEvents = ''; }
-    });
-    if (active && (!targetId || targetId === id) && fromTransform) {
-      active.style.zIndex = '30';
-      const anim = active.animate([{ transform: fromTransform }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });
-      anim.onfinish = () => { active.style.zIndex = ''; };
-    }
-    dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
-    setDraggingId(null);
-    if (id && onReorder && targetId && targetId !== id) onReorder(id, targetId);
-  };
   const consumeLongPress = () => { if (!lp.current) return false; lp.current = false; return true; };
   return { editMode, setEditMode, draggingId, offset: { x: 0, y: 0 }, startPress, clearTimer, startDrag, moveDrag, endDrag, consumeLongPress };
 }

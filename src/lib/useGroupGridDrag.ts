@@ -31,14 +31,8 @@ export function useGroupGridDrag(onReorder?: Fn) {
   const showSwap = (prev: number, hit: number) => {
     const home = slots.current[fromIdx.current];
     if (!home) return;
-    if (prev >= 0 && prev !== hit) {
-      const oldEl = q(initOrder.current[prev]);
-      if (oldEl) oldEl.style.transform = 'translate3d(0,0,0)';
-    }
-    if (hit >= 0) {
-      const el = q(initOrder.current[hit]); const sl = slots.current[hit];
-      if (el && sl) el.style.transform = `translate3d(${home.l - sl.l}px,${home.t - sl.t}px,0)`;
-    }
+    if (prev >= 0 && prev !== hit) { const oldEl = q(initOrder.current[prev]); if (oldEl) oldEl.style.transform = 'translate3d(0,0,0)'; }
+    if (hit >= 0) { const el = q(initOrder.current[hit]); const sl = slots.current[hit]; if (el && sl) el.style.transform = `translate3d(${home.l - sl.l}px,${home.t - sl.t}px,0)`; }
   };
   const startPress = (x?: number, y?: number) => {
     clearTimer(); lp.current = false;
@@ -126,15 +120,12 @@ export function useGroupGridDrag(onReorder?: Fn) {
       el.style.transition = ''; el.style.transform = ''; el.style.willChange = '';
     });
     if (active && (!targetId || targetId === id)) {
-      active.style.transition = 'transform 180ms cubic-bezier(.22,1,.36,1)';
+      void active.offsetWidth;
+      active.style.transition = 'transform 130ms cubic-bezier(.2,0,0,1)';
       active.style.transform = 'translate3d(0,0,0)';
-      window.setTimeout(() => {
-        active.style.transition = ''; active.style.transform = '';
-        active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = '';
-      }, 190);
+      window.setTimeout(() => { active.style.transition = ''; active.style.transform = ''; active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = ''; }, 135);
     } else if (active) {
-      active.style.transition = ''; active.style.transform = '';
-      active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = '';
+      active.style.transition = ''; active.style.transform = ''; active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = '';
     }
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
     setDraggingId(null);

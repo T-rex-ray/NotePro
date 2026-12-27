@@ -100,18 +100,19 @@ export function useGroupGridDrag(onReorder?: Fn) {
     const targetId = hit >= 0 ? initOrder.current[hit] : '';
     const active = q(id); const cur = active ? active.style.transform : '';
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
-    const finish = () => {
+    const finish = (anim?: Animation) => {
       initOrder.current.forEach((cid) => {
         const el = q(cid);
-        if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; }
+        if (el) { el.style.transition = 'none'; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; }
       });
-      setDraggingId(null);
       if (onReorder && targetId && targetId !== id) onReorder(id, targetId);
+      setDraggingId(null);
+      if (anim) requestAnimationFrame(() => anim.cancel());
     };
     if (active && home && dest && cur) {
       const endT = `translate3d(${dest.l - home.l}px,${dest.t - home.t}px,0) scale(1)`;
       const a = active.animate([{ transform: cur }, { transform: endT }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' });
-      a.onfinish = () => { a.cancel(); finish(); };
+      a.onfinish = () => finish(a);
     } else finish();
   };
   endRef.current = endDrag;

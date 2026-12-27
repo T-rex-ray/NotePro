@@ -102,7 +102,6 @@ export default function GroupsGrid(p: GroupsGridProps) {
             className={`min-h-[70vh] pt-0.5 ${drag.draggingId ? 'touch-none' : ''}`}
     >
             <div
-        style={drag.editMode ? { WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' } : undefined}
         className={`mb-3 flex min-h-[26px] items-center justify-between gap-2 px-1 ${
           drag.editMode ? 'sticky top-0 z-30 rounded-xl bg-white/55 py-1.5 shadow-2xs dark:bg-slate-900/55' : ''
         }`}
@@ -112,11 +111,11 @@ export default function GroupsGrid(p: GroupsGridProps) {
         </span>
         {drag.editMode ? (
           <div className="flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={cycleCols} aria-label="Сетка групп" style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }} className={GLASS_BTN}>
+            <button type="button" onClick={cycleCols} aria-label="Сетка групп" className={GLASS_BTN}>
               <LayoutGrid size={13} strokeWidth={2.3} />
               <span>{cols}</span>
             </button>
-            <button type="button" onClick={(e) => { e.stopPropagation(); drag.setEditMode(false); }} style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }} className={GLASS_BTN}>
+            <button type="button" onClick={(e) => { e.stopPropagation(); drag.setEditMode(false);className={GLASS_BTN}>
               <Check size={13} strokeWidth={2.5} />
               <span>Готово</span>
             </button>

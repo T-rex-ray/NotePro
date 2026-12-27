@@ -15,7 +15,12 @@ export function useGroupGridDrag(onReorder?: Fn) {
   const slots = useRef<Slot[]>([]);
   const fromIdx = useRef(-1);
   const targetIdx = useRef(-1);
-  const clearTimer = () => { if (tm.current) clearTimeout(tm.current); tm.current = null; };
+  const unwatch = useRef<(() => void) | null>(null);
+  const clearTimer = () => {
+    if (tm.current) clearTimeout(tm.current);
+    tm.current = null;
+    if (unwatch.current) { unwatch.current(); unwatch.current = null; }
+  };
   const getScroll = () => document.querySelector<HTMLElement>('main')?.scrollTop ?? 0;
   const paintDrag = () => {
     const id = dragId.current; const p = pt.current; const s = startPt.current;
@@ -42,17 +47,27 @@ export function useGroupGridDrag(onReorder?: Fn) {
     clearTimer();
     if (x == null || y == null) return;
     pt.current = { x, y };
-    const x0 = x; const y0 = y;
-    const sc0 = getScroll();
+    const x0 = x; const y0 = y; const sc0 = getScroll();
+    const watch = (e: TouchEvent) => {
+      const t = e.touches.item(0);
+      if (!t) return;
+      pt.current = { x: t.clientX, y: t.clientY };
+      if (Math.hypot(t.clientX - x0, t.clientY - y0) > 7 || Math.abs(getScroll() - sc0) > 1) clearTimer();
+    };
+    window.addEventListener('touchmove', watch, { passive: true, capture: true });
+    unwatch.current = () => window.removeEventListener('touchmove', watch, { capture: true });
     tm.current = window.setTimeout(() => {
+      if (unwatch.current) { unwatch.current(); unwatch.current = null; }
       const p = pt.current;
-      if (!p || Math.hypot(p.x - x0, p.y - y0) > 8 || Math.abs(getScroll() - sc0) > 2) return;
+      if (!p || Math.abs(getScroll() - sc0) > 1) return;
       const els = [...document.querySelectorAll<HTMLElement>('[data-group-id]')];
       initOrder.current = els.map((e) => e.dataset.groupId || '');
       slots.current = els.map((e) => ({ l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }));
       fromIdx.current = initOrder.current.indexOf(id);
       targetIdx.current = -1; startPt.current = { x: p.x, y: p.y };
       scroll0.current = getScroll(); dragId.current = id;
+      const active = q(id);
+      if (active) active.style.willChange = 'transform';
       setDraggingId(id); paintDrag();
     }, 180);
   };
@@ -69,11 +84,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       const oy = Math.max(0, Math.min(ay + home.h, b.t + b.h) - Math.max(ay, b.t));
       return (ox * oy) / Math.max(1, b.w * b.h);
     };
-    slots.current.forEach((b, i) => {
-      if (i === fromIdx.current) return;
-      const r = ratioOf(b);
-      if (r > best) { best = r; hit = i; }
-    });
+    slots.current.forEach((b, i) => { if (i !== fromIdx.current) { const r = ratioOf(b); if (r > best) { best = r; hit = i; } } });
     if (hit < 0 && prev >= 0 && slots.current[prev] && ratioOf(slots.current[prev]) > 0.25) hit = prev;
     if (hit === prev) return;
     targetIdx.current = hit; showSwap(id, hit);
@@ -101,7 +112,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
     clearTimer();
     const id = dragId.current; const hit = targetIdx.current;
     const targetId = hit >= 0 ? initOrder.current[hit] : '';
-    initOrder.current.forEach((cid) => { const el = q(cid); if (el) { el.style.transition = ''; el.style.transform = ''; } });
+    initOrder.current.forEach((cid) => { const el = q(cid); if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; } });
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
     setDraggingId(null);
     if (id && onReorder && targetId && targetId !== id) onReorder(id, targetId);

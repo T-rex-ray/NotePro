@@ -28,15 +28,17 @@ export function useGroupGridDrag(onReorder?: Fn) {
     if (!el || !p || !s) return;
     el.style.transform = `translate3d(${p.x - s.x}px,${p.y - s.y + (getScroll() - scroll0.current)}px,0) scale(1.05)`;
   };
-  const showSwap = (id: string, hit: number) => {
+  const showSwap = (prev: number, hit: number) => {
     const home = slots.current[fromIdx.current];
-    initOrder.current.forEach((cid, i) => {
-      if (cid === id) return;
-      const el = q(cid); const sl = slots.current[i];
-      if (!el || !sl || !home) return;
-      el.style.transition = 'transform 420ms cubic-bezier(.45,0,.55,1)';
-      el.style.transform = i === hit ? `translate3d(${home.l - sl.l}px,${home.t - sl.t}px,0)` : 'translate3d(0,0,0)';
-    });
+    if (!home) return;
+    if (prev >= 0 && prev !== hit) {
+      const oldEl = q(initOrder.current[prev]);
+      if (oldEl) oldEl.style.transform = 'translate3d(0,0,0)';
+    }
+    if (hit >= 0) {
+      const el = q(initOrder.current[hit]); const sl = slots.current[hit];
+      if (el && sl) el.style.transform = `translate3d(${home.l - sl.l}px,${home.t - sl.t}px,0)`;
+    }
   };
   const startPress = (x?: number, y?: number) => {
     clearTimer(); lp.current = false;
@@ -63,18 +65,17 @@ export function useGroupGridDrag(onReorder?: Fn) {
       const els = [...document.querySelectorAll<HTMLElement>('[data-group-id]')];
       initOrder.current = els.map((e) => e.dataset.groupId || '');
       slots.current = els.map((e) => ({ l: e.offsetLeft, t: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }));
+      els.forEach((e) => {
+        const isMe = e.dataset.groupId === id;
+        e.style.willChange = 'transform';
+        e.style.transition = isMe ? 'none' : 'transform 420ms cubic-bezier(.45,0,.55,1)';
+        if (!isMe) e.style.transform = 'translate3d(0,0,0)';
+        else { e.style.zIndex = '30'; e.style.pointerEvents = 'none'; }
+      });
       fromIdx.current = initOrder.current.indexOf(id);
       targetIdx.current = -1; startPt.current = { x: p.x, y: p.y };
       scroll0.current = getScroll(); dragId.current = id;
-      const active = q(id);
-      if (active) {
-        active.style.transition = 'none';
-        active.style.willChange = 'transform';
-        active.style.zIndex = '30';
-        active.style.pointerEvents = 'none';
-      }
-      paintDrag();
-      setDraggingId(id);
+      paintDrag(); setDraggingId(id);
     }, 180);
   };
   const moveDrag = (x: number, y: number) => {
@@ -93,7 +94,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
     slots.current.forEach((b, i) => { if (i !== fromIdx.current) { const r = ratioOf(b); if (r > best) { best = r; hit = i; } } });
     if (hit < 0 && prev >= 0 && slots.current[prev] && ratioOf(slots.current[prev]) > 0.25) hit = prev;
     if (hit === prev) return;
-    targetIdx.current = hit; showSwap(id, hit);
+    targetIdx.current = hit; showSwap(prev, hit);
   };
   useEffect(() => {
     if (!draggingId) return;

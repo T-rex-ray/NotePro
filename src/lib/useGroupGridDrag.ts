@@ -67,8 +67,14 @@ export function useGroupGridDrag(onReorder?: Fn) {
       targetIdx.current = -1; startPt.current = { x: p.x, y: p.y };
       scroll0.current = getScroll(); dragId.current = id;
       const active = q(id);
-      if (active) active.style.willChange = 'transform';
-      setDraggingId(id); paintDrag();
+      if (active) {
+        active.style.transition = 'none';
+        active.style.willChange = 'transform';
+        active.style.zIndex = '30';
+        active.style.pointerEvents = 'none';
+      }
+      paintDrag();
+      setDraggingId(id);
     }, 180);
   };
   const moveDrag = (x: number, y: number) => {
@@ -112,7 +118,23 @@ export function useGroupGridDrag(onReorder?: Fn) {
     clearTimer();
     const id = dragId.current; const hit = targetIdx.current;
     const targetId = hit >= 0 ? initOrder.current[hit] : '';
-    initOrder.current.forEach((cid) => { const el = q(cid); if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; } });
+    const active = id ? q(id) : null;
+    initOrder.current.forEach((cid) => {
+      const el = q(cid);
+      if (!el || cid === id) return;
+      el.style.transition = ''; el.style.transform = ''; el.style.willChange = '';
+    });
+    if (active && (!targetId || targetId === id)) {
+      active.style.transition = 'transform 180ms cubic-bezier(.22,1,.36,1)';
+      active.style.transform = 'translate3d(0,0,0)';
+      window.setTimeout(() => {
+        active.style.transition = ''; active.style.transform = '';
+        active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = '';
+      }, 190);
+    } else if (active) {
+      active.style.transition = ''; active.style.transform = '';
+      active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = '';
+    }
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
     setDraggingId(null);
     if (id && onReorder && targetId && targetId !== id) onReorder(id, targetId);

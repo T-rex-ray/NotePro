@@ -86,7 +86,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       return (ox * oy) / Math.max(1, b.w * b.h);
     };
     slots.current.forEach((b, i) => { if (i !== fromIdx.current) { const r = ratioOf(b); if (r > best) { best = r; hit = i; } } });
-    if (hit < 0 && prev >= 0 && slots.current[prev] && ratioOf(slots.current[prev]) > 0.25) hit = prev;
+    if (hit < 0 && prev >= 0 && slots.current[prev] && ratioOf(slots.current[prev]) > 0.45) hit = prev;
     if (hit === prev) return;
     targetIdx.current = hit; showSwap(prev, hit);
   };
@@ -120,7 +120,9 @@ export function useGroupGridDrag(onReorder?: Fn) {
       if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; el.style.pointerEvents = ''; }
     });
     if (active && (!targetId || targetId === id) && fromTransform) {
-      active.animate([{ transform: fromTransform }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });
+      active.style.zIndex = '30';
+      const anim = active.animate([{ transform: fromTransform }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });
+      anim.onfinish = () => { active.style.zIndex = ''; };
     }
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
     setDraggingId(null);

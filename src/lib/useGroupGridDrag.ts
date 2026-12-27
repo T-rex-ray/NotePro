@@ -114,18 +114,13 @@ export function useGroupGridDrag(onReorder?: Fn) {
     const id = dragId.current; const hit = targetIdx.current;
     const targetId = hit >= 0 ? initOrder.current[hit] : '';
     const active = id ? q(id) : null;
+    const fromTransform = active ? active.style.transform : '';
     initOrder.current.forEach((cid) => {
       const el = q(cid);
-      if (!el || cid === id) return;
-      el.style.transition = ''; el.style.transform = ''; el.style.willChange = '';
+      if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; el.style.pointerEvents = ''; }
     });
-    if (active && (!targetId || targetId === id)) {
-      void active.offsetWidth;
-      active.style.transition = 'transform 130ms cubic-bezier(.2,0,0,1)';
-      active.style.transform = 'translate3d(0,0,0)';
-      window.setTimeout(() => { active.style.transition = ''; active.style.transform = ''; active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = ''; }, 135);
-    } else if (active) {
-      active.style.transition = ''; active.style.transform = ''; active.style.willChange = ''; active.style.zIndex = ''; active.style.pointerEvents = '';
+    if (active && (!targetId || targetId === id) && fromTransform) {
+      active.animate([{ transform: fromTransform }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });
     }
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
     setDraggingId(null);

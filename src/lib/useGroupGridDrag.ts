@@ -95,18 +95,21 @@ export function useGroupGridDrag(onReorder?: Fn) {
     clearTimer();
     const id = dragId.current;
     if (!id) return;
-    const hit = targetIdx.current;
+    const hit = targetIdx.current; const home = slots.current[fromIdx.current];
+    const dest = hit >= 0 ? slots.current[hit] : home;
     const targetId = hit >= 0 ? initOrder.current[hit] : '';
-    const active = q(id);
-    const cur = active ? active.style.transform : '';
+    const p = pt.current; const s = startPt.current; const ds = getScroll() - scroll0.current;
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
     initOrder.current.forEach((cid) => {
       const el = q(cid);
       if (el) { el.style.transition = 'none'; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; }
     });
-    if (active && (!targetId || targetId === id) && cur) {
+    const active = q(id);
+    if (active && home && dest && p && s) {
+      const fx = p.x - s.x - (dest.l - home.l);
+      const fy = p.y - s.y + ds - (dest.t - home.t);
       active.style.zIndex = '30';
-      const a = active.animate([{ transform: cur }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 140, easing: 'cubic-bezier(.2,0,0,1)' });
+      const a = active.animate([{ transform: `translate3d(${fx}px,${fy}px,0) scale(1.05)` }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 130, easing: 'cubic-bezier(.2,0,0,1)' });
       a.onfinish = () => { active.style.zIndex = ''; };
     }
     setDraggingId(null);

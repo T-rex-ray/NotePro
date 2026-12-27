@@ -63,7 +63,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       els.forEach((e) => {
         const isMe = e.dataset.groupId === id;
         e.style.willChange = 'transform';
-        e.style.transition = isMe ? 'none' : 'transform 420ms cubic-bezier(.45,0,.55,1)';
+        e.style.transition = isMe ? 'none' : 'transform 360ms cubic-bezier(.45,0,.55,1)';
         if (!isMe) e.style.transform = 'translate3d(0,0,0)';
         else e.style.zIndex = '30';
       });
@@ -93,22 +93,26 @@ export function useGroupGridDrag(onReorder?: Fn) {
   };
   const endDrag = () => {
     clearTimer();
-    const id = dragId.current; const hit = targetIdx.current;
+    const id = dragId.current;
+    if (!id) return;
+    const hit = targetIdx.current; const home = slots.current[fromIdx.current];
+    const dest = hit >= 0 ? slots.current[hit] : home;
     const targetId = hit >= 0 ? initOrder.current[hit] : '';
-    const active = id ? q(id) : null;
-    const fromTransform = active ? active.style.transform : '';
-    initOrder.current.forEach((cid) => {
-      const el = q(cid);
-      if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; }
-    });
-    if (active && (!targetId || targetId === id) && fromTransform) {
-      active.style.zIndex = '30';
-      const anim = active.animate([{ transform: fromTransform }, { transform: 'translate3d(0,0,0) scale(1)' }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)' });
-      anim.onfinish = () => { active.style.zIndex = ''; };
-    }
+    const active = q(id); const cur = active ? active.style.transform : '';
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
-    setDraggingId(null);
-    if (id && onReorder && targetId && targetId !== id) onReorder(id, targetId);
+    const finish = () => {
+      initOrder.current.forEach((cid) => {
+        const el = q(cid);
+        if (el) { el.style.transition = ''; el.style.transform = ''; el.style.willChange = ''; el.style.zIndex = ''; }
+      });
+      setDraggingId(null);
+      if (onReorder && targetId && targetId !== id) onReorder(id, targetId);
+    };
+    if (active && home && dest && cur) {
+      const endT = `translate3d(${dest.l - home.l}px,${dest.t - home.t}px,0) scale(1)`;
+      const a = active.animate([{ transform: cur }, { transform: endT }], { duration: 150, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' });
+      a.onfinish = () => { a.cancel(); finish(); };
+    } else finish();
   };
   endRef.current = endDrag;
   useEffect(() => {

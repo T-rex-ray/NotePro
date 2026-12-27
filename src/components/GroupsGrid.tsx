@@ -147,7 +147,7 @@ export default function GroupsGrid(p: GroupsGridProps) {
               isDragging={drag.draggingId === g.id}
               dragOffset={drag.draggingId === g.id ? drag.offset : { x: 0, y: 0 }}
               onTap={() => { if (!drag.consumeLongPress() && !drag.editMode) p.onSelectGroup(g.id); }}
-              onStartPress={(x, y) => drag.startPress(g.id, x, y)}
+              onStartPress={(x, y) => drag.startPress(x, y)}
               onCancelPress={drag.clearTimer}
               onStartDrag={(x, y) => drag.startDrag(g.id, x, y)}
               onEdit={() => p.onEditGroup?.(g)}

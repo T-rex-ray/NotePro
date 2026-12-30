@@ -4,14 +4,15 @@ type Fn = (fromId: string, toId: string) => void;
 const q = (id: string) => document.querySelector<HTMLElement>(`[data-slot-id="${id}"]`);
 export function calcSlots(count: number, width: number, cols: number): { slots: SlotBox[]; height: number } {
   const gap = cols === 2 ? 24 : cols === 3 ? 18 : 12;
+  const colGap = cols === 2 ? 22 : cols === 3 ? 12 : 10;
   const pad = cols === 2 ? 4 : cols === 3 ? 2 : 1;
   const scale = cols === 2 ? 0.9 : cols === 3 ? 0.95 : 1;
   const w = Math.max(40, ((width - pad * 2 - gap * (cols - 1)) / cols) * scale);
-  const innerGap = cols > 1 ? (width - pad * 2 - cols * w) / (cols - 1) : gap;
+  const startX = (width - (cols * w + colGap * (cols - 1))) / 2;
   const h = w + (cols === 4 ? 20 : 22);
   const slots: SlotBox[] = [];
   for (let i = 0; i < count; i++) {
-    slots.push({ x: pad + (i % cols) * (w + innerGap), y: Math.floor(i / cols) * (h + gap), w, h });
+    slots.push({ x: startX + (i % cols) * (w + colGap), y: Math.floor(i / cols) * (h + gap), w, h });
   }
   const rows = Math.max(1, Math.ceil(count / cols));
   return { slots, height: rows * h + (rows - 1) * gap };

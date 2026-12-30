@@ -4,7 +4,7 @@ type Fn = (fromId: string, toId: string) => void;
 const q = (id: string) => document.querySelector<HTMLElement>(`[data-slot-id="${id}"]`);
 export function calcSlots(count: number, width: number, cols: number): { slots: SlotBox[]; height: number } {
   const gap = cols === 2 ? 24 : cols === 3 ? 18 : 10;
-  const colGap = cols === 2 ? 25 : cols === 3 ? 18 : 10;
+  const colGap = cols === 2 ? 24 : cols === 3 ? 18 : 10;
   const pad = cols === 2 ? 4 : cols === 3 ? 2 : 2;
   const scale = cols === 2 ? 0.945 : cols === 3 ? 0.95 : 1;
   const w = Math.max(40, ((width - pad * 2 - gap * (cols - 1)) / cols) * scale);

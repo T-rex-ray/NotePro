@@ -101,27 +101,31 @@ export function useGroupGridDrag(onReorder?: Fn) {
       if (r > best) { best = r; hit = i; }
     });
     if (hit < 0 || hit === cur) return;
-    orderRef.current.splice(cur, 1);
-    orderRef.current.splice(hit, 0, id);
-    curIdx.current = hit;
-    layoutOthers(id);
+    orderRef.current.splice(cur, 1); orderRef.current.splice(hit, 0, id);
+    curIdx.current = hit; layoutOthers(id);
   };
   const endDrag = () => {
     clearTimer();
     const id = dragId.current;
     if (!id) return;
-    const to = curIdx.current; const dest = slotsRef.current[to >= 0 ? to : fromIdx.current];
-    const targetId = to >= 0 && to !== fromIdx.current ? initIds.current[to] : '';
-    const active = q(id);
+    const from = fromIdx.current; const to = curIdx.current;
+    const finalOrder = [...orderRef.current]; const finalSlots = [...slotsRef.current];
+    const dest = finalSlots[to >= 0 ? to : from]; const active = q(id);
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; curIdx.current = -1;
     if (active && dest) {
       active.style.transition = 'transform 180ms cubic-bezier(.22,1,.36,1)';
       active.style.transform = `translate3d(${dest.x}px,${dest.y}px,0) scale(1)`;
     }
     window.setTimeout(() => {
-      initIds.current.forEach((cid) => { const el = q(cid); if (el) { el.style.transition = ''; el.style.willChange = ''; el.style.zIndex = ''; } });
+      finalOrder.forEach((cid, i) => {
+        const el = q(cid); const sl = finalSlots[i];
+        if (el && sl) { el.style.transition = ''; el.style.willChange = ''; el.style.zIndex = ''; el.style.transform = `translate3d(${sl.x}px,${sl.y}px,0)`; }
+      });
       setDraggingId(null);
-      if (onReorder && targetId && targetId !== id) onReorder(id, targetId);
+      if (onReorder && to >= 0 && to !== from) {
+        const step = to > from ? 1 : -1;
+        for (let i = from; i !== to; i += step) onReorder(initIds.current[i + step], id);
+      }
     }, 185);
   };
   endRef.current = endDrag;

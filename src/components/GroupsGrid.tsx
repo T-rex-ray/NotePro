@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, LayoutGrid } from 'lucide-react';
 import {
   getAllGroups, loadGroupColumns, resolveGroup, saveGroupColumns,
   type GroupColumns, type GroupMeta, type NoteGroup,
 } from '../lib/groups';
 import { type Note } from '../lib/notes';
-import { useGroupGridDrag } from '../lib/useGroupGridDrag';
+import { calcSlots, useGroupGridDrag } from '../lib/useGroupGridDrag';
 import GroupTileCard from './GroupTileCard';
 interface GroupsGridProps {
   notes: Note[]; groups?: GroupMeta[]; searchQuery?: string; editMode?: boolean;
@@ -22,38 +22,36 @@ const GLASS_BTN =
 export default function GroupsGrid(p: GroupsGridProps) {
   const allGroups = p.groups ?? getAllGroups();
   const [cols, setCols] = useState<GroupColumns>(() => loadGroupColumns());
+  const [gridW, setGridW] = useState(340);
   const drag = useGroupGridDrag(p.onReorderGroups);
   const gridRef = useRef<HTMLDivElement>(null);
   const justDraggedAtRef = useRef(0);
   useEffect(() => { p.onEditModeChange?.(drag.editMode); }, [drag.editMode]);
   useEffect(() => { if (p.editMode === false && drag.editMode) drag.setEditMode(false); }, [p.editMode]);
-  const cycleCols = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const next = NEXT_COLS[cols];
-    setCols(next);
-    saveGroupColumns(next);
-  };
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const sync = () => { if (el.clientWidth > 0) setGridW(el.clientWidth); };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cycleCols = (e: React.MouseEvent) => { e.stopPropagation(); const next = NEXT_COLS[cols]; setCols(next); saveGroupColumns(next); };
   const counts: Record<string, number> = {};
   allGroups.forEach((g) => { counts[g.id] = 0; });
-  p.notes.forEach((n) => {
-    const id = resolveGroup(n.group, allGroups);
-    counts[id] = (counts[id] ?? 0) + 1;
-  });
+  p.notes.forEach((n) => { const id = resolveGroup(n.group, allGroups); counts[id] = (counts[id] ?? 0) + 1; });
   const q = (p.searchQuery ?? '').trim().toLowerCase();
-  const visibleGroups = q ? allGroups.filter((g) => g.label.toLowerCase().includes(q)) : allGroups;
-  const finishDrag = () => {
-    if (drag.draggingId) justDraggedAtRef.current = Date.now();
-    drag.endDrag();
-  };
+  const visibleGroups = useMemo(() => (q ? allGroups.filter((g) => g.label.toLowerCase().includes(q)) : allGroups), [allGroups, q]);
+  const stableGroups = useMemo(() => [...visibleGroups].sort((a, b) => a.id.localeCompare(b.id)), [visibleGroups]);
+  const ids = useMemo(() => visibleGroups.map((g) => g.id), [visibleGroups]);
+  const { slots, height } = useMemo(() => calcSlots(ids.length, gridW, cols), [ids.length, gridW, cols]);
+  const finishDrag = () => { if (drag.draggingId) justDraggedAtRef.current = Date.now(); drag.endDrag(); };
   return (
     <div
       onClick={() => { if (drag.editMode && Date.now() - justDraggedAtRef.current >= 400) drag.setEditMode(false); }}
       onTouchStart={(e) => { if (drag.editMode) e.stopPropagation(); }}
-      onTouchMove={(e) => {
-        if (drag.editMode || drag.draggingId) e.stopPropagation();
-        const t = e.touches.item(0);
-        if (drag.draggingId && t) drag.moveDrag(t.clientX, t.clientY);
-      }}
+      onTouchMove={(e) => { if (drag.editMode || drag.draggingId) e.stopPropagation(); const t = e.touches.item(0); if (drag.draggingId && t) drag.moveDrag(t.clientX, t.clientY); }}
       onMouseMove={(e) => { if (drag.draggingId) drag.moveDrag(e.clientX, e.clientY); }}
       onTouchEnd={(e) => { if (drag.draggingId || drag.editMode) e.stopPropagation(); finishDrag(); }}
       onMouseUp={finishDrag}
@@ -68,11 +66,12 @@ export default function GroupsGrid(p: GroupsGridProps) {
           </div>
         ) : (<span className="text-[11px] text-slate-400 dark:text-slate-500">Свайп влево — все заметки</span>)}
       </div>
-      {visibleGroups.length === 0 ? (q ? (<div className="mt-14 text-center text-sm text-slate-400 dark:text-slate-500">Группы не найдены</div>) : (<div className={`grid ${GRID_CLASS[cols]}`}>{Array.from({ length: cols * 2 }).map((_, i) => (<div key={i} className="aspect-square rounded-2xl border-2 border-dashed border-teal-400/50 dark:border-teal-600/40" />))}</div>)) : (
-        <div ref={gridRef} onClick={(e) => e.stopPropagation()} className={`relative grid ${GRID_CLASS[cols]}`}>
-          {visibleGroups.map((g) => (<GroupTileCard key={g.id} group={g} allGroups={allGroups} count={counts[g.id] ?? 0} columns={cols} editMode={drag.editMode} isDragging={drag.draggingId === g.id} dragOffset={{ x: 0, y: 0 }} onTap={() => { if (!drag.consumeLongPress() && !drag.editMode) p.onSelectGroup(g.id); }} onStartPress={(x, y) => drag.startPress(x, y)} onCancelPress={drag.clearTimer} onStartDrag={(x, y) => drag.startDrag(g.id, x, y)} onEdit={() => p.onEditGroup?.(g)} onDelete={() => p.onDeleteGroup?.(g.id)} />))}
-        </div>
-      )}
+      <div ref={gridRef} onClick={(e) => e.stopPropagation()} style={visibleGroups.length ? { height } : undefined} className={`relative w-full ${visibleGroups.length ? '' : `grid ${GRID_CLASS[cols]}`}`}>
+        {visibleGroups.length === 0 ? (q ? (<div className="col-span-full mt-14 text-center text-sm text-slate-400 dark:text-slate-500">Группы не найдены</div>) : Array.from({ length: cols * 2 }).map((_, i) => (<div key={i} className="aspect-square rounded-2xl border-2 border-dashed border-teal-400/50 dark:border-teal-600/40" />))) : stableGroups.map((g) => {
+          const idx = ids.indexOf(g.id); const sl = slots[idx]; if (!sl) return null;
+          return (<div key={g.id} style={{ position: 'absolute', left: 0, top: 0, width: sl.w, transform: `translate3d(${sl.x}px,${sl.y}px,0)` }}><GroupTileCard group={g} allGroups={allGroups} count={counts[g.id] ?? 0} columns={cols} editMode={drag.editMode} isDragging={drag.draggingId === g.id} dragOffset={{ x: 0, y: 0 }} onTap={() => { if (!drag.consumeLongPress() && !drag.editMode) p.onSelectGroup(g.id); }} onStartPress={(x, y) => drag.startPress(x, y)} onCancelPress={drag.clearTimer} onStartDrag={(x, y) => drag.startDrag(g.id, x, y, ids, slots)} onEdit={() => p.onEditGroup?.(g)} onDelete={() => p.onDeleteGroup?.(g.id)} /></div>);
+        })}
+      </div>
     </div>
   );
 }

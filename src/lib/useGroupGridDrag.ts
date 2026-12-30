@@ -90,16 +90,10 @@ export function useGroupGridDrag(onReorder?: Fn) {
     const id = dragId.current; const s = startPt.current; const home = slotsRef.current[fromIdx.current];
     if (!id || !s || !home) return;
     paintDrag();
-    const ax = home.x + (x - s.x);
-    const ay = home.y + (y - s.y) + (getScroll() - scroll0.current);
-    const cur = curIdx.current; let hit = -1; let best = 0.45;
-    slotsRef.current.forEach((b, i) => {
-      if (i === cur) return;
-      const ox = Math.max(0, Math.min(ax + home.w, b.x + b.w) - Math.max(ax, b.x));
-      const oy = Math.max(0, Math.min(ay + home.h, b.y + b.h) - Math.max(ay, b.y));
-      const r = (ox * oy) / Math.max(1, b.w * b.h);
-      if (r > best) { best = r; hit = i; }
-    });
+    const cx = home.x + (x - s.x) + home.w * 0.5;
+    const cy = home.y + (y - s.y) + (getScroll() - scroll0.current) + home.h * 0.5;
+    const cur = curIdx.current;
+    const hit = slotsRef.current.findIndex((b) => cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h);
     if (hit < 0 || hit === cur) return;
     orderRef.current.splice(cur, 1); orderRef.current.splice(hit, 0, id);
     curIdx.current = hit; layoutOthers(id);

@@ -23,11 +23,11 @@ export function useGroupGridDrag(onReorder?: Fn) {
   const pt = useRef<{ x: number; y: number } | null>(null);
   const startPt = useRef<{ x: number; y: number } | null>(null);
   const scroll0 = useRef(0);
-  const initIds = useRef<string[]>([]);
   const orderRef = useRef<string[]>([]);
   const slotsRef = useRef<SlotBox[]>([]);
   const fromIdx = useRef(-1);
   const curIdx = useRef(-1);
+  const stepsRef = useRef<Array<[string, string]>>([]);
   const unwatch = useRef<(() => void) | null>(null);
   const endRef = useRef<() => void>(() => {});
   const clearTimer = () => {
@@ -41,13 +41,6 @@ export function useGroupGridDrag(onReorder?: Fn) {
     const home = slotsRef.current[fromIdx.current]; const el = id ? q(id) : null;
     if (!el || !p || !s || !home) return;
     el.style.transform = `translate3d(${home.x + (p.x - s.x)}px,${home.y + (p.y - s.y) + (getScroll() - scroll0.current)}px,0) scale(1.05)`;
-  };
-  const layoutOthers = (id: string) => {
-    orderRef.current.forEach((cid, i) => {
-      if (cid === id) return;
-      const el = q(cid); const sl = slotsRef.current[i];
-      if (el && sl) el.style.transform = `translate3d(${sl.x}px,${sl.y}px,0)`;
-    });
   };
   const startPress = (x?: number, y?: number) => {
     clearTimer(); lp.current = false;
@@ -71,7 +64,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       if (unwatch.current) { unwatch.current(); unwatch.current = null; }
       const p = pt.current;
       if (!p || Math.abs(getScroll() - sc0) > 1) return;
-      initIds.current = ids; orderRef.current = [...ids]; slotsRef.current = slots;
+      orderRef.current = [...ids]; slotsRef.current = slots; stepsRef.current = [];
       const start = ids.indexOf(id);
       fromIdx.current = start; curIdx.current = start;
       startPt.current = { x: p.x, y: p.y }; scroll0.current = getScroll(); dragId.current = id;
@@ -95,18 +88,22 @@ export function useGroupGridDrag(onReorder?: Fn) {
     const cur = curIdx.current;
     const hit = slotsRef.current.findIndex((b) => cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h);
     if (hit < 0 || hit === cur) return;
-    orderRef.current.splice(cur, 1); orderRef.current.splice(hit, 0, id);
-    curIdx.current = hit; layoutOthers(id);
+    const otherId = orderRef.current[hit];
+    orderRef.current[cur] = otherId;
+    orderRef.current[hit] = id;
+    const el = q(otherId); const sl = slotsRef.current[cur];
+    if (el && sl) el.style.transform = `translate3d(${sl.x}px,${sl.y}px,0)`;
+    stepsRef.current.push([id, otherId]);
+    curIdx.current = hit;
   };
   const endDrag = () => {
     clearTimer();
     const id = dragId.current;
     if (!id) return;
-    const from = fromIdx.current; const to = curIdx.current;
-    const finalOrder = [...orderRef.current]; const finalSlots = [...slotsRef.current];
-    const dest = finalSlots[to >= 0 ? to : from]; const active = q(id);
-    const targetId = to >= 0 && to !== from ? initIds.current[to] : '';
-    dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; curIdx.current = -1;
+    const to = curIdx.current; const finalOrder = [...orderRef.current];
+    const finalSlots = [...slotsRef.current]; const steps = [...stepsRef.current];
+    const dest = finalSlots[to >= 0 ? to : fromIdx.current]; const active = q(id);
+    dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; curIdx.current = -1; stepsRef.current = [];
     if (active && dest) {
       active.style.transition = 'transform 180ms cubic-bezier(.22,1,.36,1)';
       active.style.transform = `translate3d(${dest.x}px,${dest.y}px,0) scale(1)`;
@@ -117,7 +114,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
         if (el && sl) { el.style.transition = ''; el.style.willChange = ''; el.style.zIndex = ''; el.style.transform = `translate3d(${sl.x}px,${sl.y}px,0)`; }
       });
       setDraggingId(null);
-      if (onReorder && targetId && targetId !== id) onReorder(id, targetId);
+      if (onReorder) steps.forEach(([a, b]) => onReorder(a, b));
     }, 185);
   };
   endRef.current = endDrag;

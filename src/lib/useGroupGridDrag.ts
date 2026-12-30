@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 export type SlotBox = { x: number; y: number; w: number; h: number };
 type Fn = (fromId: string, toId: string) => void;
-const q = (id: string) => document.querySelector<HTMLElement>(`[data-group-id="${id}"]`);
+const q = (id: string) => document.querySelector<HTMLElement>(`[data-slot-id="${id}"]`);
 export function calcSlots(count: number, width: number, cols: number): { slots: SlotBox[]; height: number } {
   const gap = cols === 2 ? 16 : cols === 3 ? 12 : 10;
   const pad = cols === 2 ? 8 : cols === 3 ? 4 : 2;
@@ -118,7 +118,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
       active.style.transform = `translate3d(${dest.x}px,${dest.y}px,0) scale(1)`;
     }
     window.setTimeout(() => {
-      idsRef.current.forEach((cid) => { const el = q(cid); if (el) { el.style.willChange = ''; el.style.zIndex = ''; } });
+      idsRef.current.forEach((cid) => { const el = q(cid); if (el) { el.style.transition = ''; el.style.willChange = ''; el.style.zIndex = ''; } });
       setDraggingId(null);
       if (onReorder && targetId && targetId !== id) onReorder(id, targetId);
     }, 185);

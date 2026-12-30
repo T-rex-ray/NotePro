@@ -132,9 +132,8 @@ export function useGroupsNavigation() {
       const toIdx = prev.findIndex((g) => g.id === toId);
       if (fromIdx === -1 || toIdx === -1) return prev;
       const next = [...prev];
-      const temp = next[fromIdx];
-      next[fromIdx] = next[toIdx];
-      next[toIdx] = temp;
+          const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
       return next;
     });
   }, []);

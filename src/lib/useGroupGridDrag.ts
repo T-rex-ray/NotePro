@@ -92,7 +92,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
     paintDrag();
     const ax = home.x + (x - s.x);
     const ay = home.y + (y - s.y) + (getScroll() - scroll0.current);
-    const cur = curIdx.current; let hit = -1; let best = 0.5;
+    const cur = curIdx.current; let hit = -1; let best = 0.45;
     slotsRef.current.forEach((b, i) => {
       if (i === cur) return;
       const ox = Math.max(0, Math.min(ax + home.w, b.x + b.w) - Math.max(ax, b.x));
@@ -111,6 +111,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
     const from = fromIdx.current; const to = curIdx.current;
     const finalOrder = [...orderRef.current]; const finalSlots = [...slotsRef.current];
     const dest = finalSlots[to >= 0 ? to : from]; const active = q(id);
+    const targetId = to >= 0 && to !== from ? initIds.current[to] : '';
     dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; curIdx.current = -1;
     if (active && dest) {
       active.style.transition = 'transform 180ms cubic-bezier(.22,1,.36,1)';
@@ -122,10 +123,7 @@ export function useGroupGridDrag(onReorder?: Fn) {
         if (el && sl) { el.style.transition = ''; el.style.willChange = ''; el.style.zIndex = ''; el.style.transform = `translate3d(${sl.x}px,${sl.y}px,0)`; }
       });
       setDraggingId(null);
-      if (onReorder && to >= 0 && to !== from) {
-        const step = to > from ? 1 : -1;
-        for (let i = from; i !== to; i += step) onReorder(initIds.current[i + step], id);
-      }
+      if (onReorder && targetId && targetId !== id) onReorder(id, targetId);
     }, 185);
   };
   endRef.current = endDrag;

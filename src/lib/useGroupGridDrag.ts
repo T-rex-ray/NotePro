@@ -23,10 +23,11 @@ export function useGroupGridDrag(onReorder?: Fn) {
   const pt = useRef<{ x: number; y: number } | null>(null);
   const startPt = useRef<{ x: number; y: number } | null>(null);
   const scroll0 = useRef(0);
-  const idsRef = useRef<string[]>([]);
+  const initIds = useRef<string[]>([]);
+  const orderRef = useRef<string[]>([]);
   const slotsRef = useRef<SlotBox[]>([]);
   const fromIdx = useRef(-1);
-  const targetIdx = useRef(-1);
+  const curIdx = useRef(-1);
   const unwatch = useRef<(() => void) | null>(null);
   const endRef = useRef<() => void>(() => {});
   const clearTimer = () => {
@@ -39,18 +40,14 @@ export function useGroupGridDrag(onReorder?: Fn) {
     const id = dragId.current; const p = pt.current; const s = startPt.current;
     const home = slotsRef.current[fromIdx.current]; const el = id ? q(id) : null;
     if (!el || !p || !s || !home) return;
-    const tx = home.x + (p.x - s.x);
-    const ty = home.y + (p.y - s.y) + (getScroll() - scroll0.current);
-    el.style.transform = `translate3d(${tx}px,${ty}px,0) scale(1.05)`;
+    el.style.transform = `translate3d(${home.x + (p.x - s.x)}px,${home.y + (p.y - s.y) + (getScroll() - scroll0.current)}px,0) scale(1.05)`;
   };
-  const placeSwap = (prev: number, hit: number) => {
-    const home = slotsRef.current[fromIdx.current];
-    if (!home) return;
-    if (prev >= 0 && prev !== hit) {
-      const oldEl = q(idsRef.current[prev]); const oldSl = slotsRef.current[prev];
-      if (oldEl && oldSl) oldEl.style.transform = `translate3d(${oldSl.x}px,${oldSl.y}px,0)`;
-    }
-    if (hit >= 0) { const el = q(idsRef.current[hit]); if (el) el.style.transform = `translate3d(${home.x}px,${home.y}px,0)`; }
+  const layoutOthers = (id: string) => {
+    orderRef.current.forEach((cid, i) => {
+      if (cid === id) return;
+      const el = q(cid); const sl = slotsRef.current[i];
+      if (el && sl) el.style.transform = `translate3d(${sl.x}px,${sl.y}px,0)`;
+    });
   };
   const startPress = (x?: number, y?: number) => {
     clearTimer(); lp.current = false;
@@ -74,8 +71,9 @@ export function useGroupGridDrag(onReorder?: Fn) {
       if (unwatch.current) { unwatch.current(); unwatch.current = null; }
       const p = pt.current;
       if (!p || Math.abs(getScroll() - sc0) > 1) return;
-      idsRef.current = ids; slotsRef.current = slots;
-      fromIdx.current = ids.indexOf(id); targetIdx.current = -1;
+      initIds.current = ids; orderRef.current = [...ids]; slotsRef.current = slots;
+      const start = ids.indexOf(id);
+      fromIdx.current = start; curIdx.current = start;
       startPt.current = { x: p.x, y: p.y }; scroll0.current = getScroll(); dragId.current = id;
       ids.forEach((cid) => {
         const el = q(cid);
@@ -94,31 +92,34 @@ export function useGroupGridDrag(onReorder?: Fn) {
     paintDrag();
     const ax = home.x + (x - s.x);
     const ay = home.y + (y - s.y) + (getScroll() - scroll0.current);
-    const prev = targetIdx.current; let hit = -1; let best = 0.5;
-    const ratio = (b: SlotBox) => {
+    const cur = curIdx.current; let hit = -1; let best = 0.5;
+    slotsRef.current.forEach((b, i) => {
+      if (i === cur) return;
       const ox = Math.max(0, Math.min(ax + home.w, b.x + b.w) - Math.max(ax, b.x));
       const oy = Math.max(0, Math.min(ay + home.h, b.y + b.h) - Math.max(ay, b.y));
-      return (ox * oy) / Math.max(1, b.w * b.h);
-    };
-    slotsRef.current.forEach((b, i) => { if (i !== fromIdx.current) { const r = ratio(b); if (r > best) { best = r; hit = i; } } });
-    if (hit < 0 && prev >= 0 && slotsRef.current[prev] && ratio(slotsRef.current[prev]) > 0.35) hit = prev;
-    if (hit === prev) return;
-    targetIdx.current = hit; placeSwap(prev, hit);
+      const r = (ox * oy) / Math.max(1, b.w * b.h);
+      if (r > best) { best = r; hit = i; }
+    });
+    if (hit < 0 || hit === cur) return;
+    orderRef.current.splice(cur, 1);
+    orderRef.current.splice(hit, 0, id);
+    curIdx.current = hit;
+    layoutOthers(id);
   };
   const endDrag = () => {
     clearTimer();
     const id = dragId.current;
     if (!id) return;
-    const hit = targetIdx.current; const dest = slotsRef.current[hit >= 0 ? hit : fromIdx.current];
-    const targetId = hit >= 0 ? idsRef.current[hit] : '';
+    const to = curIdx.current; const dest = slotsRef.current[to >= 0 ? to : fromIdx.current];
+    const targetId = to >= 0 && to !== fromIdx.current ? initIds.current[to] : '';
     const active = q(id);
-    dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; targetIdx.current = -1;
+    dragId.current = null; pt.current = null; startPt.current = null; fromIdx.current = -1; curIdx.current = -1;
     if (active && dest) {
       active.style.transition = 'transform 180ms cubic-bezier(.22,1,.36,1)';
       active.style.transform = `translate3d(${dest.x}px,${dest.y}px,0) scale(1)`;
     }
     window.setTimeout(() => {
-      idsRef.current.forEach((cid) => { const el = q(cid); if (el) { el.style.transition = ''; el.style.willChange = ''; el.style.zIndex = ''; } });
+      initIds.current.forEach((cid) => { const el = q(cid); if (el) { el.style.transition = ''; el.style.willChange = ''; el.style.zIndex = ''; } });
       setDraggingId(null);
       if (onReorder && targetId && targetId !== id) onReorder(id, targetId);
     }, 185);

@@ -40,9 +40,11 @@ export default function NoteCard(p: NoteCardProps) {
       <span aria-hidden="true" className={`pointer-events-none absolute top-0 right-0 z-10 overflow-hidden rounded-bl-xl border-b border-l bg-gradient-to-b dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${tint} ${isCompact ? 'h-4 w-4' : 'h-5 w-5'}`}>
         <span className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/75 to-transparent dark:from-white/15" />
       </span>
-      <button type="button" onClick={handleGroupClick} onTouchStart={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} aria-label="Группа заметки" className={`relative flex shrink-0 items-center justify-center overflow-hidden border-r bg-gradient-to-b p-1.5 dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${tint} ${isCompact ? 'w-10' : 'w-14'}`}>
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0.5 h-1/2 rounded-xl bg-gradient-to-b from-white/75 to-transparent dark:from-white/15" />
-        <span className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-xl"><GroupIcon group={p.note.group} groups={p.groups} size={isCompact ? 20 : 28} /></span>
+      <button type="button" onClick={handleGroupClick} onTouchStart={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} aria-label="Группа заметки" className={`relative flex shrink-0 flex-col items-stretch overflow-hidden border-r bg-gradient-to-b dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${tint} ${isCompact ? 'w-10' : 'w-14'}`}>
+        <span className="relative flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden"><GroupIcon group={p.note.group} groups={p.groups} size={isCompact ? 40 : 56} /></span>
+        <span aria-hidden="true" className="relative min-h-[10px] w-full flex-1 overflow-hidden border-t border-white/45 dark:border-white/15">
+          <span className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/75 to-transparent dark:from-white/15" />
+        </span>
       </button>
       <div className={`min-w-0 flex-1 ${isCompact ? 'py-2 pr-5 pl-2' : 'py-2.5 pr-6 pl-3'}`}>
         <div className={`truncate font-semibold text-slate-900 dark:text-slate-100 ${isCompact ? 'text-xs' : 'text-sm'}`}>{noteTitle(p.note)}</div>

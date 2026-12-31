@@ -39,21 +39,21 @@ export default function NoteCard(p: NoteCardProps) {
     p.onPressGroup?.(p.note);
   };
   return (
-    <div role="button" tabIndex={0} onClick={handleClick} onTouchStart={startPress} onTouchEnd={clearTimer} onTouchMove={clearTimer} onTouchCancel={clearTimer} onMouseDown={startPress} onMouseUp={clearTimer} onMouseLeave={clearTimer} onContextMenu={(e) => e.preventDefault()} className={`relative flex items-start gap-2.5 overflow-hidden rounded-2xl border select-none transition active:scale-[0.98] ${isCompact ? 'p-2' : 'px-2.5 py-2'} ${p.selected ? 'border-teal-500 bg-teal-50/90 dark:border-teal-400 dark:bg-teal-950/70' : 'border-slate-200/80 bg-white/85 dark:border-slate-800 dark:bg-slate-900/80'}`}>
+    <div role="button" tabIndex={0} onClick={handleClick} onTouchStart={startPress} onTouchEnd={clearTimer} onTouchMove={clearTimer} onTouchCancel={clearTimer} onMouseDown={startPress} onMouseUp={clearTimer} onMouseLeave={clearTimer} onContextMenu={(e) => e.preventDefault()} className={`relative flex items-start gap-2.5 overflow-hidden rounded-2xl border select-none transition active:scale-[0.98] ${isCompact ? 'pt-1 pr-2 pb-0.5 pl-1' : 'pt-1 pr-2.5 pb-0.5 pl-1'} ${p.selected ? 'border-teal-500 bg-teal-50/90 dark:border-teal-400 dark:bg-teal-950/70' : 'border-slate-200/80 bg-white/85 dark:border-slate-800 dark:bg-slate-900/80'}`}>
       <span aria-hidden="true" className={`pointer-events-none absolute top-0 right-0 z-10 overflow-hidden rounded-bl-xl border-b border-l bg-gradient-to-b dark:shadow-[0_2px_6px_rgba(0,0,0,0.5)] ${tint} ${isCompact ? 'h-4 w-4' : 'h-5 w-5'}`}>
         <span className="pointer-events-none absolute inset-x-0.5 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/75 to-transparent dark:from-white/15" />
       </span>
       <div className="flex shrink-0 flex-col items-center">
-        <button type="button" onClick={handleGroupClick} onTouchStart={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} aria-label="Группа заметки" className={`relative flex items-center justify-center overflow-hidden rounded-2xl border transition active:scale-95 ${TILE_3D} ${isCompact ? 'h-9 w-9' : 'h-11 w-11'}`}>
-          <GroupIcon group={p.note.group} groups={p.groups} size={isCompact ? 36 : 44} />
+        <button type="button" onClick={handleGroupClick} onTouchStart={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} aria-label="Группа заметки" className={`relative flex items-center justify-center overflow-hidden rounded-2xl border transition active:scale-95 ${TILE_3D} ${isCompact ? 'h-11 w-11' : 'h-14 w-14'}`}>
+          <GroupIcon group={p.note.group} groups={p.groups} size={isCompact ? 44 : 56} />
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-1.5 top-0.5 z-10 h-2/5 rounded-2xl bg-gradient-to-b from-white/60 to-transparent dark:from-white/15" />
-          <span aria-hidden="true" className={`pointer-events-none absolute bottom-0 left-0 z-20 flex items-center justify-center rounded-tr-lg rounded-bl-2xl border-t border-r ${CORNER_3D} ${isCompact ? 'h-3.5 w-3.5' : 'h-4 w-4'}`}>
-            <Settings size={isCompact ? 8 : 10} strokeWidth={2.3} />
+          <span aria-hidden="true" className={`pointer-events-none absolute bottom-0 left-0 z-20 flex items-center justify-center rounded-tr-lg rounded-bl-2xl border-t border-r ${CORNER_3D} ${isCompact ? 'h-4 w-4' : 'h-4.5 w-4.5'}`}>
+            <Settings size={isCompact ? 9 : 11} strokeWidth={2.3} />
           </span>
         </button>
-        <span className="mt-1 whitespace-nowrap text-[8px] leading-none text-slate-400 dark:text-slate-500">{formatDateTime(p.note.updatedAt)}</span>
+        <span className="mt-0.5 whitespace-nowrap text-[7.5px] leading-none text-slate-400 dark:text-slate-500">{formatDateTime(p.note.updatedAt)}</span>
       </div>
-      <div className={`min-w-0 flex-1 ${isCompact ? 'pr-3.5' : 'pr-4'}`}>
+      <div className={`min-w-0 flex-1 pt-1 ${isCompact ? 'pr-3.5' : 'pr-4'}`}>
         <div className={`truncate font-semibold text-slate-900 dark:text-slate-100 ${isCompact ? 'text-xs' : 'text-sm'}`}>{noteTitle(p.note)}</div>
         {p.viewMode !== 'list' && notePreview(p.note) && (<div className={`mt-0.5 text-slate-600 dark:text-slate-300 ${isCompact ? 'line-clamp-2 text-[11px]' : 'truncate text-xs'}`}>{notePreview(p.note)}</div>)}
       </div>

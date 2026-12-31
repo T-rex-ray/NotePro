@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import { Settings } from 'lucide-react';
 import { type GroupMeta } from '../lib/groups';
 import { formatDateTime, notePreview, noteTitle, type Note, type NoteColor, type ViewMode } from '../lib/notes';
 import GroupIcon from './GroupIcon';
@@ -48,7 +47,11 @@ export default function NoteCard(p: NoteCardProps) {
           <GroupIcon group={p.note.group} groups={p.groups} size={isCompact ? 44 : 56} />
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-1.5 top-0.5 z-10 h-2/5 rounded-2xl bg-gradient-to-b from-white/60 to-transparent dark:from-white/15" />
           <span aria-hidden="true" className={`pointer-events-none absolute bottom-0 left-0 z-20 flex items-center justify-center rounded-tr-lg rounded-bl-2xl border-t border-r ${CORNER_3D} ${isCompact ? 'h-4 w-4' : 'h-4.5 w-4.5'}`}>
-            <Settings size={isCompact ? 9 : 11} strokeWidth={2.3} />
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className={isCompact ? 'h-2.5 w-2.5' : 'h-3 w-3'}>
+              <line x1="2.2" y1="2.2" x2="6.2" y2="9.8" />
+              <line x1="5.6" y1="2.2" x2="8.2" y2="7.2" />
+              <line x1="8.8" y1="2.2" x2="10.1" y2="4.6" />
+            </svg>
           </span>
         </button>
         <span className="mt-0.5 pl-1 whitespace-nowrap text-[8.5px] leading-tight text-slate-400 dark:text-slate-500">{formatDateTime(p.note.updatedAt)}</span>
